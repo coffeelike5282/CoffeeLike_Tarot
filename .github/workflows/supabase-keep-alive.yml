@@ -1,10 +1,10 @@
 name: Supabase Keep-Alive
 
 on:
-  schedule:
-    # 12시간마다 1회 실행 (00:00 UTC, 12:00 UTC / 한국 시간 09:00, 21:00)
-    # GitHub cron 지연을 완벽히 방어하여 7일 비활성 유휴 중지(Paused) 원천 차단
-    - cron: '0 0,12 * * *'
+  # 오라클 2호기(/home/ubuntu/ops-monitor/supabase_keepalive.sh) 크론으로 영구 이관 완료 (2026-12-03)
+  # GitHub 60일 비활성 자동 중지 경고를 피하기 위해 schedule은 비활성화하고 비상 수동 실행만 유지
+  # schedule:
+  #   - cron: '0 0,12 * * *'
   workflow_dispatch: # GitHub Actions 탭에서 수동 즉시 실행 가능
 
 jobs:
