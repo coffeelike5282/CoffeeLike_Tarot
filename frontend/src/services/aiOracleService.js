@@ -72,7 +72,7 @@ const callGeminiEngine = async (question, card1, card2) => {
   return {
     summary: data.summary || "운명의 요약문",
     interpretation: data.interpretation,
-    model: data.model || "gemini-2.5-flash"
+    model: data.model || "gemini-3.5-flash-lite"
   };
 };
 
@@ -85,7 +85,7 @@ export const generateAIInterpretation = async (question, card1, card2, engine = 
     
     let summary = "마스터의 깊은 신탁";
     let interpretation = "";
-    let engineVersion = "Gemini-2.5-Flash (Server)";
+    let engineVersion = "Gemini-3.5-Flash-Lite (Server)";
 
     if (engine === 'gemini') {
       try {
