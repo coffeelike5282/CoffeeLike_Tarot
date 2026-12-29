@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     prompt += "2. [해설] 태그 뒤에 5개 문단으로 상세 해설을 작성하십시오. 문단 사이에는 반드시 줄바꿈 두 번(\\n\\n)을 사용하십시오.\n";
     prompt += "3. 마스터의 신비롭고 정중한 말투를 유지하십시오.";
 
-    const modelPool = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.8-flash"];
+    const modelPool = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
 
     let lastError = "";
     let rawText = "";
@@ -66,13 +66,18 @@ Deno.serve(async (req) => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { max_output_tokens: 4096, temperature: 0.8 }
+            generationConfig: {
+              max_output_tokens: 4096,
+              thinkingConfig: { thinkingLevel: "MINIMAL" }
+            }
           })
         });
 
         if (response.ok) {
           const data = await response.json();
-          rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const parts = data.candidates?.[0]?.content?.parts || [];
+          const textPart = parts.find((p: { thought?: boolean; text?: string }) => !p.thought && typeof p.text === "string") || parts[parts.length - 1];
+          rawText = textPart?.text || "";
           if (rawText) {
             usedModel = modelId;
             break;
