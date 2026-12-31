@@ -14,7 +14,6 @@ import {
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import TarotCard from './TarotCard';
-import CoffeePairingBanner from './CoffeePairingBanner';
 import { SITE_URL } from '../data/seoThemes';
 
 const TarotResultReport = ({
@@ -52,9 +51,6 @@ const TarotResultReport = ({
     }
     return '';
   })();
-
-  const coffeePairing =
-    typeof deepResult === 'object' && deepResult ? deepResult.coffeePairing || '' : '';
 
   const toggleSpeech = () => {
     if (isSpeaking) {
@@ -342,13 +338,6 @@ const TarotResultReport = ({
                 <p className="text-coffee-light/40 italic">신탁 메시지를 불러오지 못했습니다.</p>
               )}
             </div>
-
-            {coffeePairing && (
-              <CoffeePairingBanner
-                coffeePairing={coffeePairing}
-                onClickAffiliate={(slot) => onLogEvent?.('affiliate_clicked', { slot })}
-              />
-            )}
           </div>
         </div>
 
@@ -529,14 +518,8 @@ const TarotResultReport = ({
             lineHeight: 1.5,
           }}
         >
-          "{summaryText.slice(0, 95) || '오늘의 운명의 향기가 당신을 향하고 있습니다.'}"
+          "{summaryText.slice(0, 95) || '오늘의 운명의 흐름이 당신을 향하고 있습니다.'}"
         </div>
-
-        {coffeePairing && (
-          <div style={{ fontSize: '11px', color: '#fcd34d', lineHeight: 1.4, textAlign: 'center' }}>
-            ☕ {coffeePairing.slice(0, 75)}
-          </div>
-        )}
 
         <div style={{ textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '12px' }}>
           <div style={{ fontSize: '11px', color: '#e1c1a4', fontWeight: 700 }}>

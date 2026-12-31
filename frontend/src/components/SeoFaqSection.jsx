@@ -26,11 +26,11 @@ const SeoFaqSection = ({ onNavigate }) => {
           <Sparkles size={14} /> COFFEELIKE AI TAROT
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-white leading-tight break-keep">
-          로그인 없이 3초 만에 여는 무료 AI 타로 & 맞춤 커피 페어링
+          로그인 없이 3초 만에 여는 무료 AI 타로 상담
         </h2>
         <p className="text-sm sm:text-base text-coffee-light/80 leading-relaxed break-keep">
           커피라이크 AI 타로는 <strong>78장 라이더-웨이트 풀덱</strong>을 기반으로 현재와 미래 <strong>2카드 6,006가지 조합</strong>을 분석합니다.
-          회원가입·전화번호·강제 전면 광고 없이 하루 1회 즉시 무료로 체험하고, 카드의 원소 기운에 어울리는 스페셜티 커피 추천까지 함께 받아 보세요.
+          회원가입·전화번호·강제 전면 광고 없이 하루 1회 즉시 무료로 체험하고, 내 고민에 맞춘 핵심 통찰과 실천 조언을 받아 보세요.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">

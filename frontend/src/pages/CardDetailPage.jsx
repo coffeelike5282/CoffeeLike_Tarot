@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Coffee, Sparkles, ChevronRight, Sun, Moon, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Sparkles, ChevronRight, Sun, Moon, AlertTriangle } from 'lucide-react';
 import tarotCards from '../data/tarotCards.json';
 
 const CardDetailPage = ({ slug, onNavigate, onDrawWithCard }) => {
@@ -31,7 +31,6 @@ const CardDetailPage = ({ slug, onNavigate, onDrawWithCard }) => {
   const deep = card.deep_interpretation || {};
   const lightMeanings = card.meanings?.light || [];
   const shadowMeanings = card.meanings?.shadow || [];
-  const pairing = deep.coffee_pairing;
 
   return (
     <main className="w-full max-w-[780px] mx-auto px-2 py-6 space-y-6 text-left">
@@ -147,17 +146,6 @@ const CardDetailPage = ({ slug, onNavigate, onDrawWithCard }) => {
               <AlertTriangle size={15} /> 주의할 포인트
             </h2>
             <p className="text-sm text-white/85 leading-relaxed break-keep">{deep.special_caution}</p>
-          </section>
-        )}
-
-        {/* 맞춤 커피 페어링 */}
-        {pairing?.name && (
-          <section className="p-5 rounded-2xl bg-gradient-to-br from-amber-900/30 to-black/50 border border-amber-400/25 space-y-1.5">
-            <h2 className="text-sm font-black text-amber-300 flex items-center gap-1.5">
-              <Coffee size={15} /> {card.koreanName} 추천 커피 페어링
-            </h2>
-            <p className="text-base font-bold text-white">{pairing.name}</p>
-            <p className="text-xs sm:text-sm text-coffee-light/85 leading-relaxed break-keep">{pairing.desc}</p>
           </section>
         )}
 

@@ -98,8 +98,8 @@ function App() {
     }
     if (route.page === 'cards_index') {
       return {
-        title: '타로 카드 78장 뜻 대백과 | 정방향·역방향·커피 페어링',
-        description: '메이저 아르카나 22장과 마이너 56장 전체의 핵심 키워드, 정방향·역방향 의미, 주의사항, 추천 커피 페어링을 한눈에 확인하세요.',
+        title: '타로 카드 78장 뜻 대백과 | 정방향·역방향·핵심 해석',
+        description: '메이저 아르카나 22장과 마이너 56장 전체의 핵심 키워드, 정방향·역방향 의미, 주의사항과 심층 해석을 한눈에 확인하세요.',
         path: '/cards',
       };
     }
@@ -123,7 +123,7 @@ function App() {
     }
     return {
       title: '커피라이크 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
-      description: '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요. 맞춤 커피 페어링까지 제공합니다.',
+      description: '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요.',
       path: '/',
     };
   }, [isO2OQuery, isAdmin, entryMode, route, cards]);
@@ -737,7 +737,7 @@ function App() {
             </a>
             {route.page === 'home' && isGuestMode && !requestStatus && (
               <h1 className="text-sm sm:text-base font-bold text-coffee-light/85 break-keep">
-                로그인 없이 3초 만에 보는 무료 AI 타로 & 맞춤 커피 페어링
+                로그인 없이 3초 만에 보는 무료 AI 타로 상담
               </h1>
             )}
           </header>

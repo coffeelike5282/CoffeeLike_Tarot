@@ -44,16 +44,10 @@ export const buildLocalCardFallback = (question, card1, card2) => {
   const p2 = `이어서 펼쳐진 [${card2?.name || '두 번째 카드'}]는 다가올 흐름의 열쇠입니다. ${c2Deep.spiritual_insight || c2Ft || '작은 실천이 쌓여 의미 있는 변화를 이끌 것입니다.'}`;
   const p3 = `오늘의 조언으로, ${c2Deep.special_caution || c1Deep.special_caution || '조급함을 내려놓고 한 걸음씩 차분히 나아가 보세요.'}`;
 
-  const pairingObj = c2Deep.coffee_pairing || c1Deep.coffee_pairing;
-  const coffeePairing = pairingObj?.name
-    ? `${pairingObj.name} — ${pairingObj.desc || '오늘의 기운과 어울리는 아로마입니다.'}`
-    : '에티오피아 예가체프 핸드드립 — 산뜻한 꽃향기가 생각을 맑게 정리해 줍니다.';
-
   return {
     mainFortune: summary,
     deepInsight: [p1, p2, p3].join('\n\n'),
     caution: c2Deep.special_caution || '신탁의 조언을 차분히 되새겨 보세요.',
-    coffeePairing,
     generatedAt: new Date().toISOString(),
     engineVersion: 'Tarot-Synthesis (0원 안전 폴백)',
     cached: false,
@@ -149,7 +143,6 @@ export const generateAIInterpretation = async (
         mainFortune: summary,
         deepInsight: interpretation,
         caution: '신탁의 조언을 가슴 깊이 새기십시오.',
-        coffeePairing: '오라클 하우스 블렌드 — 균형 잡힌 바디감이 오늘의 결정을 지지합니다.',
         generatedAt: new Date().toISOString(),
         engineVersion: 'Llama-3-Master',
         cached: false,
@@ -172,9 +165,6 @@ export const generateAIInterpretation = async (
       mainFortune: result.summary || '운명의 요약문',
       deepInsight: result.interpretation,
       caution: card2?.deep_interpretation?.special_caution || '신탁의 조언을 가슴 깊이 새기십시오.',
-      coffeePairing:
-        result.coffeePairing ||
-        "에티오피아 예가체프 핸드드립 — 산뜻한 아로마가 오늘의 통찰을 맑게 정리해 줍니다.",
       generatedAt: new Date().toISOString(),
       engineVersion: result.model || 'gemini-3.1-flash-lite',
       cached: Boolean(result.cached),
@@ -209,7 +199,6 @@ export const generateAIInterpretation = async (
           mainFortune: summary,
           deepInsight: interpretation,
           caution: '신탁의 조언을 가슴 깊이 새기십시오.',
-          coffeePairing: '오라클 블렌드 — 차분한 여운으로 오늘의 통찰을 이어가 보세요.',
           generatedAt: new Date().toISOString(),
           engineVersion: 'Llama-3-Master (Emergency Fallback)',
           cached: false,

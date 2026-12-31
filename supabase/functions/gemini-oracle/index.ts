@@ -180,7 +180,7 @@ async function upsertQuotaIncrement(
 }
 
 function buildCacheKey(card1Name: string, card2Name: string, category: string): string {
-  return card1Name.trim() + "|" + card2Name.trim() + "|" + category.trim() + "|free_daily";
+  return card1Name.trim() + "|" + card2Name.trim() + "|" + category.trim() + "|free_daily_v2";
 }
 
 async function readCache(cacheKey: string) {
@@ -213,7 +213,6 @@ async function writeCache(
   category: string,
   summary: string,
   interpretation: string,
-  coffeePairing: string,
   model: string
 ) {
   try {
@@ -229,7 +228,7 @@ async function writeCache(
         reading_type: "free_daily",
         summary,
         interpretation,
-        coffee_pairing: coffeePairing,
+        coffee_pairing: "",
         model,
         hit_count: 1,
         expires_at: expiresAt,
@@ -250,7 +249,7 @@ function buildSynthesisFallback(
   const c1Ft = Array.isArray(card1?.fortune_telling) ? card1.fortune_telling[0] : "";
   const c2Ft = Array.isArray(card2?.fortune_telling) ? card2.fortune_telling[0] : "";
 
-  const summary = (c1Deep.oracle_message || c1Ft || "현재의 흐름을 다듬어 미래의 향기를 여는 하루입니다.").toString();
+  const summary = (c1Deep.oracle_message || c1Ft || "현재의 흐름을 다듬어 미래의 방향을 여는 하루입니다.").toString();
   const p1 = "질문하신 \"" + question + "\"에 대해 첫 번째 카드 [" + card1.name + "]는 현재의 기운을 비춥니다. " +
     (c1Deep.spiritual_insight || c1Ft || "지금은 내면의 직관을 정리하며 방향을 확인할 시기입니다.");
   const p2 = "이어서 펼쳐진 두 번째 카드 [" + card2.name + "]는 다가올 흐름의 실마리를 전합니다. " +
@@ -258,14 +257,9 @@ function buildSynthesisFallback(
   const p3 = "오늘의 실천 조언으로, " +
     (c2Deep.special_caution || c1Deep.special_caution || "성급한 결론보다 한 호흡 고르는 여유를 가져 보세요.");
 
-  const coffeeName = c2Deep?.coffee_pairing?.name || c1Deep?.coffee_pairing?.name || "에티오피아 예가체프";
-  const coffeeDesc = c2Deep?.coffee_pairing?.desc || c1Deep?.coffee_pairing?.desc ||
-    "은은한 향미가 오늘의 마음 정돈과 직관에 부드러운 균형을 더해 줍니다.";
-
   return {
     summary,
     interpretation: [p1, p2, p3].join("\n\n"),
-    coffeePairing: coffeeName + " — " + coffeeDesc,
     model: "tarot-synthesis-0won",
   };
 }
@@ -275,7 +269,7 @@ function cleanText(t: string): string {
 }
 
 function extractTag(text: string, tag: string): string {
-  const stopTags = "요약|해설|커피페어링";
+  const stopTags = "요약|해설";
   const patterns = [
     new RegExp("\\[" + tag + "\\]([\\s\\S]*?)(?=\\[(?:" + stopTags + ")\\]|$)", "i"),
     new RegExp(tag + "\\s*:\\s*([\\s\\S]*?)(?=(?:" + stopTags + ")\\s*:|$)", "i"),
@@ -296,18 +290,12 @@ function buildPrompt(
   card2: Record<string, any>,
   previousContext: Record<string, any> | null
 ) {
-  const c1Coffee = card1?.deep_interpretation?.coffee_pairing?.name || "";
-  const c2Coffee = card2?.deep_interpretation?.coffee_pairing?.name || "";
-
   let prompt = "당신은 20년 경력의 베테랑 타로 마스터 '커피라이크 오라클'입니다.\n";
-  prompt += "과장된 공포나 단정적 예언 대신 따뜻하고 현실적이며 통찰력 있는 한국어로 답하십시오.\n\n";
+  prompt += "과장된 공포나 단정적 예언 대신 따뜻하고 현실적이며 통찰력 있는 한국어로 오직 타로 상담 내용만 작성하십시오.\n\n";
   prompt += "[전달 사항]\n";
   prompt += "질문: " + question + "\n";
   prompt += "첫 번째 카드(현재): " + card1.name + " (" + (card1.rank ?? "") + " - " + (card1.suit ?? "") + ")\n";
   prompt += "두 번째 카드(미래): " + card2.name + " (" + (card2.rank ?? "") + " - " + (card2.suit ?? "") + ")\n";
-  if (c1Coffee || c2Coffee) {
-    prompt += "참고 커피 노트: " + [c1Coffee, c2Coffee].filter(Boolean).join(" / ") + "\n";
-  }
 
   if (readingType === "reward_deep" && previousContext) {
     prompt += "\n[직전 무료 리딩 맥락 — 중복 설명은 줄이고 더 깊이 확장하십시오]\n";
@@ -326,8 +314,7 @@ function buildPrompt(
   } else {
     prompt += "2. [해설] 태그 뒤에 심층 해설 5개 문단(전체 1,300~1,800자)으로 작성하십시오. 현재 상황, 숨은 변수, 두 카드의 화학 작용, 타이밍, 오늘 당장 실행할 행동 2가지를 담고 문단 사이에는 줄바꿈 두 번(\\n\\n)을 사용하십시오.\n";
   }
-  prompt += "3. [커피페어링] 태그 뒤에 오늘의 기운과 어울리는 원두/추출 방식과 이유를 1문장으로 작성하십시오.\n";
-  prompt += "4. 마크다운 별표(**)나 불필요한 번호 목록 없이 정중하고 신비로운 존댓말로 작성하십시오.";
+  prompt += "3. 음료·커피 추천 문구는 절대 넣지 말고 순수 타로 상담 내용만 정중하고 신비로운 존댓말로 작성하십시오. 마크다운 별표(**)나 불필요한 번호 목록은 사용하지 마십시오.";
 
   return prompt;
 }
@@ -356,9 +343,6 @@ Deno.serve(async (req) => {
     const ipHash = await sha256Hex("coffeelike-tarot:" + clientIp);
     const action = typeof body.action === "string" ? body.action : "interpret";
 
-    // ---------------------------------------------------------
-    // 액션 1: 무료 잔여 횟수 & 일일 하드캡 조회
-    // ---------------------------------------------------------
     if (action === "check_quota") {
       const deviceId = typeof body.deviceId === "string" ? body.deviceId.trim() : "";
       const capState = await getAdminCapState(kstDate);
@@ -385,9 +369,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ---------------------------------------------------------
-    // 액션 2: 1회성 보상 토큰 발급 (하우스 스폰서 / 보상형 광고 / 친구 공유)
-    // ---------------------------------------------------------
     if (action === "issue_reward_token") {
       const deviceId = typeof body.deviceId === "string" ? body.deviceId.trim() : "";
       const source = typeof body.source === "string" ? body.source.trim() : "";
@@ -446,9 +427,6 @@ Deno.serve(async (req) => {
       return jsonResponse({ grantToken, source, expiresAt });
     }
 
-    // ---------------------------------------------------------
-    // 액션 3: 타로 해석 생성 (free_daily | reward_deep | o2o_full)
-    // ---------------------------------------------------------
     const question = (typeof body.question === "string" && body.question.trim()) ||
       (typeof body.prompt === "string" && body.prompt.trim()) ||
       "오늘의 운세 알려줘";
@@ -471,7 +449,6 @@ Deno.serve(async (req) => {
 
     let cachedQuotaState: Awaited<ReturnType<typeof getQuotaState>> | null = null;
 
-    // 3-1. 무료 1일 1회 검증 + 캐시 우선 조회
     if (readingType === "free_daily") {
       if (!deviceId || deviceId.length < 6) {
         return jsonResponse({ error: "무료 체험 식별자(deviceId)가 필요합니다." }, 400);
@@ -504,7 +481,6 @@ Deno.serve(async (req) => {
           return jsonResponse({
             summary: hit.summary,
             interpretation: hit.interpretation,
-            coffeePairing: hit.coffee_pairing,
             model: hit.model + " (cached)",
             cached: true,
             readingType: "free_daily",
@@ -515,7 +491,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 3-2. 보상형 심층 해석 1회성 토큰 검증 및 소모
     if (readingType === "reward_deep") {
       if (!unlockToken || !deviceId) {
         return jsonResponse({
@@ -551,7 +526,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 3-3. 전역 일일 유료 API 하드캡 검사 (초과 시 0원 안전 합성 폴백)
     const capState = await getAdminCapState(kstDate);
     if (capState.capReached) {
       const synth = buildSynthesisFallback(question, card1, card2);
@@ -568,7 +542,6 @@ Deno.serve(async (req) => {
       return jsonResponse({
         summary: synth.summary,
         interpretation: synth.interpretation,
-        coffeePairing: synth.coffeePairing,
         model: synth.model,
         cached: false,
         fallbackMode: "daily_cap_synthesis",
@@ -578,7 +551,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 3-4. Gemini API 호출 (3.6-flash 완전 제거, 3.1-flash-lite 1순위)
     const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
     if (!GEMINI_API_KEY) {
       throw new Error("GEMINI_API_KEY가 서버 설정에 없습니다.");
@@ -636,12 +608,10 @@ Deno.serve(async (req) => {
 
     let summary = cleanText(extractTag(rawText, "요약"));
     let interpretation = extractTag(rawText, "해설").replace(/\*\*/g, "").trim();
-    let coffeePairing = cleanText(extractTag(rawText, "커피페어링"));
 
     if (!interpretation) {
       interpretation = rawText
-        .replace(/\[요약\][\s\S]*?(?=\[해설\]|\[커피페어링\]|$)/i, "")
-        .replace(/\[커피페어링\][\s\S]*$/i, "")
+        .replace(/\[요약\][\s\S]*?(?=\[해설\]|$)/i, "")
         .replace(/\[해설\]/i, "")
         .replace(/\*\*/g, "")
         .trim();
@@ -651,13 +621,6 @@ Deno.serve(async (req) => {
       const lines = rawText.split("\n").filter((l: string) => l.trim());
       summary = summary || cleanText(lines[0]?.substring(0, 70) || "운명의 요약문");
       interpretation = interpretation || lines.slice(1).join("\n\n") || rawText;
-    }
-
-    if (!coffeePairing) {
-      const fallbackPairing = card2?.deep_interpretation?.coffee_pairing || card1?.deep_interpretation?.coffee_pairing;
-      coffeePairing = fallbackPairing
-        ? fallbackPairing.name + " — " + fallbackPairing.desc
-        : "에티오피아 예가체프 핸드드립 — 산뜻한 아로마가 오늘의 통찰을 맑게 정리해 줍니다.";
     }
 
     await incrementAdminCapUsed(kstDate, capState.used);
@@ -680,7 +643,6 @@ Deno.serve(async (req) => {
           presetCategory,
           summary,
           interpretation,
-          coffeePairing,
           usedModel || "gemini-3.1-flash-lite"
         );
       }
@@ -689,7 +651,6 @@ Deno.serve(async (req) => {
     return jsonResponse({
       summary,
       interpretation,
-      coffeePairing,
       model: usedModel || "gemini-3.1-flash-lite",
       cached: false,
       readingType,

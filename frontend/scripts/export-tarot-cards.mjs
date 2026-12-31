@@ -117,8 +117,8 @@ async function main() {
         fortune_telling: fortuneTelling,
         meanings: card.meanings || { light: [], shadow: [] },
         deep_interpretation: deep,
-        seoTitle: `${koreanName}(${englishName}) 타로 카드 뜻·정방향·역방향·커피 페어링`,
-        seoDescription: `${koreanName}(${englishName}) 타로 카드의 핵심 키워드(${keywords.slice(0, 3).join(', ')}), 정방향·역방향 의미, 주의사항, 커피 페어링까지. ${summaryLead}`.slice(0, 155),
+        seoTitle: `${koreanName}(${englishName}) 타로 카드 뜻·정방향·역방향·핵심 해석`,
+        seoDescription: `${koreanName}(${englishName}) 타로 카드의 핵심 키워드(${keywords.slice(0, 3).join(', ')}), 정방향·역방향 의미, 주의사항과 심층 해석. ${summaryLead}`.slice(0, 155),
       };
     })
     .sort((a, b) => {

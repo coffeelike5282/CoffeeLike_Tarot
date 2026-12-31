@@ -54,7 +54,7 @@ const CardIndexPage = ({ onNavigate }) => {
           타로 카드 78장 뜻 대백과
         </h1>
         <p className="text-sm text-coffee-light/75 break-keep max-w-[540px] mx-auto">
-          메이저 아르카나 22장과 완드·컵·소드·펜타클 56장의 키워드, 정방향·역방향 의미, 맞춤 커피 페어링을 한눈에 찾아보세요.
+          메이저 아르카나 22장과 완드·컵·소드·펜타클 56장의 키워드, 정방향·역방향 의미, 핵심 심층 해석을 한눈에 찾아보세요.
         </p>
 
         <div className="max-w-[400px] mx-auto relative pt-2">

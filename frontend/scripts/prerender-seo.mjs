@@ -84,7 +84,7 @@ const THEMES = [
     path: '/today',
     h1: '오늘의 무료 AI 타로',
     title: '오늘의 타로 운세 무료 | 로그인 없이 3초 AI 타로',
-    description: '로그인 없이 무료로 보는 오늘의 타로 운세. 78장 타로 카드 중 현재와 미래 2장을 뽑아 오늘의 핵심 통찰과 커피 페어링을 즉시 받아보세요.',
+    description: '로그인 없이 무료로 보는 오늘의 타로 운세. 78장 타로 카드 중 현재와 미래 2장을 뽑아 오늘의 핵심 통찰과 조언을 즉시 받아보세요.',
   },
   {
     path: '/love',
@@ -118,7 +118,7 @@ let count = 0;
 const homeBody = `
 <main style="max-width:720px;margin:0 auto;padding:24px;color:#eae1dd;font-family:sans-serif;background:#161311">
   <h1>커피라이크 AI 타로 — 로그인 없이 무료 1일 1회 AI 타로</h1>
-  <p>78장 라이더-웨이트 풀덱과 현재×미래 2카드 6,006가지 조합으로 오늘의 운세, 연애운, 재물운, 직업운을 로그인 없이 즉시 무료로 확인하고 맞춤 커피 페어링까지 받아보세요.</p>
+  <p>78장 라이더-웨이트 풀덱과 현재×미래 2카드 6,006가지 조합으로 오늘의 운세, 연애운, 재물운, 직업운을 로그인 없이 즉시 무료로 확인하세요.</p>
   <nav>
     <a href="/today">오늘의 타로</a> | <a href="/love">연애운 타로</a> | <a href="/career">직업운 타로</a> | <a href="/money">금전운 타로</a> | <a href="/yes-no">예스/노 타로</a> | <a href="/cards">78장 타로 대백과</a>
   </nav>
@@ -127,7 +127,7 @@ writeRoute(
   '/',
   replaceMeta(template, {
     title: '커피라이크 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
-    description: '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요. 맞춤 커피 페어링까지 제공합니다.',
+    description: '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요.',
     canonical: `${SITE_URL}/`,
     bodyHtml: homeBody,
   })
@@ -165,7 +165,7 @@ const cardsIndexJsonLd = {
   '@type': 'CollectionPage',
   name: '타로 카드 78장 뜻 대백과',
   url: cardsIndexCanonical,
-  description: '메이저 아르카나 22장과 완드·컵·소드·펜타클 56장 전체의 의미와 커피 페어링 가이드',
+  description: '메이저 아르카나 22장과 완드·컵·소드·펜타클 56장 전체의 의미와 심층 해석 가이드',
   hasPart: cards.map((c) => ({
     '@type': 'DefinedTerm',
     name: `${c.koreanName} (${c.englishName})`,
@@ -175,7 +175,7 @@ const cardsIndexJsonLd = {
 const cardsIndexBody = `
 <main style="max-width:900px;margin:0 auto;padding:24px;color:#eae1dd;font-family:sans-serif;background:#161311">
   <h1>타로 카드 78장 뜻 대백과</h1>
-  <p>메이저 아르카나 22장과 완드·컵·소드·펜타클 56장 전체의 키워드, 정방향·역방향 의미, 맞춤 커피 페어링을 확인하세요.</p>
+  <p>메이저 아르카나 22장과 완드·컵·소드·펜타클 56장 전체의 키워드, 정방향·역방향 의미, 핵심 심층 해석을 확인하세요.</p>
   <ul>
     ${cards.map((c) => `<li><a href="/cards/${c.slug}">${escapeHtml(c.koreanName)} (${escapeHtml(c.englishName)})</a> — ${escapeHtml(c.keywords.slice(0, 3).join(', '))}</li>`).join('\n    ')}
   </ul>
@@ -183,8 +183,8 @@ const cardsIndexBody = `
 writeRoute(
   '/cards',
   replaceMeta(template, {
-    title: '타로 카드 78장 뜻 대백과 | 정방향·역방향·커피 페어링',
-    description: '메이저 아르카나 22장과 마이너 56장 전체의 핵심 키워드, 정방향·역방향 의미, 주의사항, 추천 커피 페어링을 한눈에 확인하세요.',
+    title: '타로 카드 78장 뜻 대백과 | 정방향·역방향·핵심 해석',
+    description: '메이저 아르카나 22장과 마이너 56장 전체의 핵심 키워드, 정방향·역방향 의미, 주의사항과 심층 해석을 한눈에 확인하세요.',
     canonical: cardsIndexCanonical,
     jsonLd: cardsIndexJsonLd,
     bodyHtml: cardsIndexBody,
@@ -233,7 +233,6 @@ for (const c of cards) {
   <h2>정방향 의미</h2><ul>${lightList}</ul>
   <h2>역방향 의미</h2><ul>${shadowList}</ul>
   ${deep.special_caution ? `<h2>주의할 점</h2><p>${escapeHtml(deep.special_caution)}</p>` : ''}
-  ${deep.coffee_pairing?.name ? `<h2>추천 커피 페어링</h2><p>${escapeHtml(deep.coffee_pairing.name)} — ${escapeHtml(deep.coffee_pairing.desc || '')}</p>` : ''}
   <p><a href="/">이 카드로 무료 AI 심층 타로 바로 보기 →</a></p>
 </main>`;
 

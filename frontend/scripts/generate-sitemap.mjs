@@ -52,7 +52,7 @@ const llmsFull = [
   '',
   '## 서비스 개요',
   '커피라이크 AI 타로는 달빛마루(DALBIT MARU)가 운영하는 무료 AI 타로 웹 서비스입니다.',
-  '로그인·전화번호·강제 전면 광고 없이 1일 1회 기본 AI 타로(현재×미래 2카드 6,006가지 조합)와 맞춤 커피 페어링을 즉시 제공합니다.',
+  '로그인·전화번호·강제 전면 광고 없이 1일 1회 기본 AI 타로(현재×미래 2카드 6,006가지 조합) 상담을 즉시 제공합니다.',
   '',
   '## 테마별 무료 AI 타로',
   `- 오늘의 타로 운세: ${SITE_URL}/today`,
@@ -65,9 +65,8 @@ const llmsFull = [
   '## 78장 타로 카드 전체 인덱스',
   ...cards.map((c) => {
     const kw = c.keywords.slice(0, 4).join(', ');
-    const pairing = c.deep_interpretation?.coffee_pairing?.name || '';
     const msg = c.deep_interpretation?.oracle_message || c.fortune_telling?.[0] || '';
-    return `- [${c.koreanName} (${c.englishName})](${SITE_URL}/cards/${c.slug}) | ${c.suitLabel} | 키워드: ${kw} | 커피 페어링: ${pairing} | 한 줄: ${msg}`;
+    return `- [${c.koreanName} (${c.englishName})](${SITE_URL}/cards/${c.slug}) | ${c.suitLabel} | 키워드: ${kw} | 한 줄: ${msg}`;
   }),
   '',
 ].join('\n');

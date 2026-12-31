@@ -79,8 +79,8 @@ const OracleDrawSection = ({
                 </div>
               ) : (
                 <p className="text-base text-tech-purple font-bold leading-relaxed break-keep">
-                  더 깊은 운명의 향기를 알고 싶으시면<br />
-                  질문을 입력하고 바리스타에게 말씀해 보세요.
+                  더 깊은 운명의 메시지가 궁금하시면<br />
+                  질문을 입력해 보세요.
                 </p>
               )}
 
@@ -191,10 +191,10 @@ const OracleDrawSection = ({
         <div className="space-y-4 w-full">
           <div className="space-y-1.5">
             <h2 className="text-white font-black text-xl sm:text-2xl tracking-tight leading-tight break-keep">
-              당신의 운명의 향기를 읽어드립니다
+              당신의 오늘과 미래를 읽어드립니다
             </h2>
             <p className="text-xs sm:text-sm text-coffee-light/65 font-medium break-keep">
-              78장 타로 풀덱 · 6,006가지 2카드 조합 · 맞춤 커피 페어링
+              78장 타로 풀덱 · 6,006가지 2카드 조합 · 실시간 AI 해석
             </p>
           </div>
           <button
