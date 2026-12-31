@@ -8,7 +8,6 @@ export const useAuth = () => {
   const login = async (phoneNumber) => {
     setLoading(true);
     try {
-      // 1. Check if customer exists
       const { data: customer, error: fetchError } = await supabase
         .from('tb_customer')
         .select('*')
@@ -18,7 +17,6 @@ export const useAuth = () => {
       if (fetchError && fetchError.code !== 'PGRST116') throw fetchError;
 
       if (customer) {
-        // 2. Update visit count
         const { data: updatedCustomer, error: updateError } = await supabase
           .from('tb_customer')
           .update({
@@ -31,8 +29,8 @@ export const useAuth = () => {
 
         if (updateError) throw updateError;
         setUser(updatedCustomer);
+        localStorage.setItem('coffee_tarot_user', JSON.stringify(updatedCustomer));
       } else {
-        // 3. Create new customer with initial points (Welcome Bonus!)
         const { data: newCustomer, error: insertError } = await supabase
           .from('tb_customer')
           .insert([{ phone_number: phoneNumber, point_balance: 10000 }])
@@ -41,6 +39,7 @@ export const useAuth = () => {
 
         if (insertError) throw insertError;
         setUser(newCustomer);
+        localStorage.setItem('coffee_tarot_user', JSON.stringify(newCustomer));
       }
     } catch (err) {
       console.error('Auth Error:', err.message);
@@ -50,5 +49,10 @@ export const useAuth = () => {
     }
   };
 
-  return { login, user, loading };
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem('coffee_tarot_user');
+  };
+
+  return { login, user, loading, logout };
 };

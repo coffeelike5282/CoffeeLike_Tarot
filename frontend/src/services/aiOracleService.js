@@ -1,140 +1,233 @@
 /**
- * ☕ 커피라이크 AI 오라클 엔진 (V5.3 - 서버 사이드 철통 보안 & 하이브리드 엔진)
- * 
- * 큰형님! 브라우저 직통 위험 코드를 완전히 도려내고,
- * 1차 Supabase Edge Function(서버 보안 제미나이) + 2차 Cloudflare Llama 3(비상 우회)로
- * 빈틈없는 2중 철통 방어선을 구축했슴다!
+ * ☕ 커피라이크 AI 오라클 엔진 (V6.0 - 업그레이드 안 B 원가 방어 + 캐시/보상 분리)
+ *
+ * - free_daily: 1일 1회 무료 (추천 칩 캐시 0원 우선 → gemini-3.1-flash-lite 슬림 3문단)
+ * - reward_deep: 스폰서/공유 1회성 토큰 검증 후 gemini-3.1-flash-lite 5문단 풀버전
+ * - o2o_full: 기존 매장/배달 QR 호환 5문단
+ * - HTTP 429(DAILY_LIMIT_REACHED) & HTTP 403(INVALID_REWARD_TOKEN)는 절대 우회하지 않고 즉시 throw!
  */
 
 import { supabase } from '../lib/supabaseClient';
 
-/**
- * Cloudflare Workers 기반 Llama 3 엔진 호출 (비상용)
- */
 const callLlamaEngine = async (question, card1, card2) => {
   const requestBody = {
-    question: question || "오늘의 운세 알려줘",
-    cards: [card1.name, card2.name]
+    question: question || '오늘의 운세 알려줘',
+    cards: [card1.name, card2.name],
   };
 
   const response = await fetch('https://tarot-master-worker.hatnim72.workers.dev/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(requestBody)
+    body: JSON.stringify(requestBody),
   });
 
   if (!response.ok) {
-    const errorText = await response.text().catch(() => "알 수 없는 오류");
-    console.error('❌ 라마 응답 오류 상세:', errorText);
-    throw new Error(`라마 마스터와의 통신에 실패했습니다! (상태: ${response.status})`);
+    throw new Error(`라마 마스터 통신 실패 (상태: ${response.status})`);
   }
-  
+
   const data = await response.json();
-  if (!data || !data.response) throw new Error('라마 마스터의 응답에 문제가 있습니다! 응답 본문을 확인해 보십시오.');
-  
+  if (!data || !data.response) {
+    throw new Error('라마 마스터의 응답 형식이 올바르지 않습니다.');
+  }
+
   return data.response;
 };
 
-/**
- * 1차 메인: Supabase Edge Function을 통한 Gemini 최신 엔진 호출 (서버 시크릿 기반 안전 통신)
- */
-const callGeminiEngine = async (question, card1, card2) => {
-  const { data, error } = await supabase.functions.invoke('gemini-oracle', {
-    body: { question, card1, card2 }
-  });
+export const buildLocalCardFallback = (question, card1, card2) => {
+  const c1Deep = card1?.deep_interpretation || {};
+  const c2Deep = card2?.deep_interpretation || {};
+  const c1Ft = Array.isArray(card1?.fortune_telling) ? card1.fortune_telling[0] : '';
+  const c2Ft = Array.isArray(card2?.fortune_telling) ? card2.fortune_telling[0] : '';
 
-  if (error) {
-    console.error('❌ Supabase 함수 호출 오류 상세:', error);
-    
-    let detailMsg = error.message;
-    const errorSource = error.context || error.response;
+  const summary = c1Deep.oracle_message || c1Ft || '현재의 흐름을 고르면 미래의 향기가 열립니다.';
+  const p1 = `질문하신 "${question}"에 대해 현재를 비추는 [${card1?.name || '첫 번째 카드'}]는 이렇게 말합니다. ${c1Deep.spiritual_insight || c1Ft || '지금은 마음을 정돈하며 방향을 살필 시기입니다.'}`;
+  const p2 = `이어서 펼쳐진 [${card2?.name || '두 번째 카드'}]는 다가올 흐름의 열쇠입니다. ${c2Deep.spiritual_insight || c2Ft || '작은 실천이 쌓여 의미 있는 변화를 이끌 것입니다.'}`;
+  const p3 = `오늘의 조언으로, ${c2Deep.special_caution || c1Deep.special_caution || '조급함을 내려놓고 한 걸음씩 차분히 나아가 보세요.'}`;
 
-    if (errorSource && typeof errorSource.json === 'function') {
-      try {
-        const errorBody = await errorSource.json();
-        detailMsg = errorBody.error || errorBody.message || JSON.stringify(errorBody);
-      } catch (e) {
-        try {
-          detailMsg = await errorSource.text();
-        } catch (e2) {
-          // ignore
-        }
-      }
-    }
-    
-    throw new Error(`제미나이 서버 통신 실패 (사유: ${detailMsg})`);
-  }
-  
-  if (!data || !data.interpretation) {
-    throw new Error('제미나이 마스터가 신탁을 내리지 않았습니다! 응답 형식을 확인해 보십시오.');
-  }
-  
+  const pairingObj = c2Deep.coffee_pairing || c1Deep.coffee_pairing;
+  const coffeePairing = pairingObj?.name
+    ? `${pairingObj.name} — ${pairingObj.desc || '오늘의 기운과 어울리는 아로마입니다.'}`
+    : '에티오피아 예가체프 핸드드립 — 산뜻한 꽃향기가 생각을 맑게 정리해 줍니다.';
+
   return {
-    summary: data.summary || "운명의 요약문",
-    interpretation: data.interpretation,
-    model: data.model || "gemini-3.5-flash-lite"
+    mainFortune: summary,
+    deepInsight: [p1, p2, p3].join('\n\n'),
+    caution: c2Deep.special_caution || '신탁의 조언을 차분히 되새겨 보세요.',
+    coffeePairing,
+    generatedAt: new Date().toISOString(),
+    engineVersion: 'Tarot-Synthesis (0원 안전 폴백)',
+    cached: false,
+    fallbackMode: 'local_synthesis',
   };
 };
 
-export const generateAIInterpretation = async (question, card1, card2, engine = 'gemini') => {
+const callGeminiEdgeFunction = async ({
+  question,
+  card1,
+  card2,
+  readingType,
+  presetCategory,
+  guestDeviceId,
+  unlockToken,
+  previousContext,
+}) => {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  const response = await fetch(`${supabaseUrl}/functions/v1/gemini-oracle`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${supabaseAnonKey}`,
+    },
+    body: JSON.stringify({
+      question,
+      card1: {
+        name: card1.name,
+        rank: card1.rank,
+        suit: card1.suit,
+        fortune_telling: card1.fortune_telling,
+        deep_interpretation: card1.deep_interpretation,
+      },
+      card2: {
+        name: card2.name,
+        rank: card2.rank,
+        suit: card2.suit,
+        fortune_telling: card2.fortune_telling,
+        deep_interpretation: card2.deep_interpretation,
+      },
+      readingType: readingType || 'o2o_full',
+      presetCategory: presetCategory || null,
+      deviceId: guestDeviceId || undefined,
+      unlockToken: unlockToken || undefined,
+      previousContext: previousContext || undefined,
+    }),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const err = new Error(payload?.error || `서버 응답 오류 (HTTP ${response.status})`);
+    err.status = response.status;
+    err.code = payload?.code || null;
+    err.resetAtKst = payload?.resetAtKst || null;
+    throw err;
+  }
+
+  if (!payload || !payload.interpretation) {
+    throw new Error('마스터가 신탁 응답을 내려주지 않았습니다.');
+  }
+
+  return payload;
+};
+
+export const generateAIInterpretation = async (
+  question,
+  card1,
+  card2,
+  engine = 'gemini',
+  options = {}
+) => {
   if (!card1 || !card2) return null;
-  const finalQuestion = question?.trim() || "오늘의 운세 알려줘";
+  const finalQuestion = question?.trim() || '오늘의 운세 알려줘';
+  const {
+    readingType = 'o2o_full',
+    presetCategory = null,
+    guestDeviceId = null,
+    unlockToken = null,
+    previousContext = null,
+  } = options;
 
   try {
-    console.log(`🔮 [마스터 에이전트 호출] 요청 엔진: ${engine}, 질문:`, question);
-    
-    let summary = "마스터의 깊은 신탁";
-    let interpretation = "";
-    let engineVersion = "Gemini-3.5-Flash-Lite (Server)";
-
-    if (engine === 'gemini') {
-      try {
-        // 1차 시도: Supabase Edge Function (서버사이드 안전 호출)
-        const result = await callGeminiEngine(finalQuestion, card1, card2);
-        summary = result.summary;
-        interpretation = result.interpretation;
-        engineVersion = `Gemini (${result.model || 'Server'})`;
-        console.log("✅ 제미나이 서버 엣지 펑션 해석 수신 완료:", engineVersion);
-      } catch (geminiServerErr) {
-        console.warn("⚠️ 제미나이 엣지 펑션 실패, 비상용 라마 마스터(2차 방어선)로 즉시 우회함다:", geminiServerErr);
-        
-        // 2차 시도: Llama 3 Emergency Fallback
-        interpretation = await callLlamaEngine(finalQuestion, card1, card2);
-        if (interpretation.includes('.')) {
-          summary = interpretation.split('.')[0].substring(0, 50);
-        }
-        engineVersion = "Llama-3-Master (Emergency Fallback)";
-        console.log("✅ 라마(비상 우회) 해석 수신 완료");
-      }
-    } else {
-      // 명시적으로 llama를 선택한 경우
-      interpretation = await callLlamaEngine(finalQuestion, card1, card2);
-      if (interpretation.includes('.')) {
-        summary = interpretation.split('.')[0].substring(0, 50);
-      }
-      engineVersion = "Llama-3-Master";
-      console.log("✅ 라마 해석 수신 완료");
+    if (engine === 'llama' && readingType === 'o2o_full') {
+      const interpretation = await callLlamaEngine(finalQuestion, card1, card2);
+      const summary = interpretation.includes('.')
+        ? interpretation.split('.')[0].substring(0, 55)
+        : '마스터의 깊은 신탁';
+      return {
+        mainFortune: summary,
+        deepInsight: interpretation,
+        caution: '신탁의 조언을 가슴 깊이 새기십시오.',
+        coffeePairing: '오라클 하우스 블렌드 — 균형 잡힌 바디감이 오늘의 결정을 지지합니다.',
+        generatedAt: new Date().toISOString(),
+        engineVersion: 'Llama-3-Master',
+        cached: false,
+        readingType,
+      };
     }
+
+    const result = await callGeminiEdgeFunction({
+      question: finalQuestion,
+      card1,
+      card2,
+      readingType,
+      presetCategory,
+      guestDeviceId,
+      unlockToken,
+      previousContext,
+    });
 
     return {
-      mainFortune: summary,
-      deepInsight: interpretation,
-      caution: "신탁의 조언을 가슴 깊이 새기십시오.",
-      coffeePairing: "마스터의 기운과 어울리는 '오라클 블렌드'를 추천합니다.",
+      mainFortune: result.summary || '운명의 요약문',
+      deepInsight: result.interpretation,
+      caution: card2?.deep_interpretation?.special_caution || '신탁의 조언을 가슴 깊이 새기십시오.',
+      coffeePairing:
+        result.coffeePairing ||
+        "에티오피아 예가체프 핸드드립 — 산뜻한 아로마가 오늘의 통찰을 맑게 정리해 줍니다.",
       generatedAt: new Date().toISOString(),
-      engineVersion: engineVersion
+      engineVersion: result.model || 'gemini-3.1-flash-lite',
+      cached: Boolean(result.cached),
+      readingType: result.readingType || readingType,
+      fallbackMode: result.fallbackMode || null,
+      freeRemaining: result.freeRemaining,
+      resetAtKst: result.resetAtKst || null,
     };
-
   } catch (err) {
-    console.error('AI Oracle Service Error:', err);
-    let userMsg = err.message || 'AI 통신 중에 사고가 났습니다. 잠시 후 다시 시도해 주세요!';
-    
-    if (userMsg.includes('high demand') || userMsg.includes('과부하')) {
-      userMsg = "모든 AI 서버가 너무 바쁩니다! 1분 정도만 숨 고르고 다시 시도해 주십시오!";
+    // 🚨 무료 한도 소진(429) 및 보상 토큰 오류(403)는 절대 우회하지 않고 즉시 상위 UI로 전달!
+    if (
+      err?.code === 'DAILY_LIMIT_REACHED' ||
+      err?.code === 'INVALID_REWARD_TOKEN' ||
+      err?.code === 'REWARD_LIMIT_REACHED' ||
+      err?.code === 'SHARE_LIMIT_REACHED' ||
+      err?.status === 429 ||
+      err?.status === 403
+    ) {
+      throw err;
     }
 
-    throw new Error(userMsg);
+    console.warn('⚠️ Gemini Edge Function 오류 — 안전한 폴백으로 전환:', err.message);
+
+    // 기존 O2O 모드에서는 라마 우회 → 실패 시 로컬 카드 합성 폴백
+    if (readingType === 'o2o_full') {
+      try {
+        const interpretation = await callLlamaEngine(finalQuestion, card1, card2);
+        const summary = interpretation.includes('.')
+          ? interpretation.split('.')[0].substring(0, 55)
+          : '마스터의 깊은 신탁';
+        return {
+          mainFortune: summary,
+          deepInsight: interpretation,
+          caution: '신탁의 조언을 가슴 깊이 새기십시오.',
+          coffeePairing: '오라클 블렌드 — 차분한 여운으로 오늘의 통찰을 이어가 보세요.',
+          generatedAt: new Date().toISOString(),
+          engineVersion: 'Llama-3-Master (Emergency Fallback)',
+          cached: false,
+          readingType,
+        };
+      } catch {
+        return buildLocalCardFallback(finalQuestion, card1, card2);
+      }
+    }
+
+    return buildLocalCardFallback(finalQuestion, card1, card2);
   }
 };
 
-
+export const checkGuestQuota = async (deviceId) => {
+  const { data, error } = await supabase.functions.invoke('gemini-oracle', {
+    body: { action: 'check_quota', deviceId },
+  });
+  if (error) throw error;
+  return data;
+};

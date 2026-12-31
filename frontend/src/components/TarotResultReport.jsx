@@ -1,57 +1,144 @@
 import React, { useState } from 'react';
-import { Download, Loader2, Volume2, Square, X as CloseIcon } from 'lucide-react';
+import {
+  Download,
+  Loader2,
+  Volume2,
+  Square,
+  X as CloseIcon,
+  Share2,
+  ImageDown,
+  Lock,
+  Sparkles,
+  Check,
+} from 'lucide-react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import TarotCard from './TarotCard';
+import CoffeePairingBanner from './CoffeePairingBanner';
+import { SITE_URL } from '../data/seoThemes';
 
-const TarotResultReport = ({ 
-  selectedCard, 
-  selectedCard2, 
-  deepResult, 
-  isResultCard1Flipped, 
-  isResultCard2Flipped, 
+const TarotResultReport = ({
+  selectedCard,
+  selectedCard2,
+  deepResult,
+  isResultCard1Flipped,
+  isResultCard2Flipped,
   backImage,
   handleStartNew,
   isReadOnly = false,
-  onClose = null
+  onClose = null,
+  isGuestMode = false,
+  readingType = 'o2o_full',
+  guestDeviceId = null,
+  onRequestDeepUpgrade = null,
+  onOpenVipPdfModal = null,
+  onLogEvent = null,
 }) => {
   const [isSavingPDF, setIsSavingPDF] = useState(false);
+  const [isSavingPNG, setIsSavingPNG] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [followUpQuestion, setFollowUpQuestion] = useState('');
 
-  // 🔊 [v3.1.0] 신탁 결과 음성 낭독 기능 (Voice Barista)
+  const summaryText =
+    typeof deepResult === 'object' && deepResult
+      ? deepResult.mainFortune || deepResult.summary || ''
+      : '';
+
+  const contentText = (() => {
+    if (typeof deepResult === 'string') return deepResult;
+    if (deepResult && typeof deepResult === 'object') {
+      return deepResult.deepInsight || deepResult.interpretation || '';
+    }
+    return '';
+  })();
+
+  const coffeePairing =
+    typeof deepResult === 'object' && deepResult ? deepResult.coffeePairing || '' : '';
+
   const toggleSpeech = () => {
     if (isSpeaking) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
-
-    const content = typeof deepResult === 'string' 
-      ? deepResult 
-      : (deepResult?.summary || "") + ". " + (deepResult?.deepInsight || deepResult?.interpretation || "");
-
+    const content = (summaryText ? summaryText + '. ' : '') + contentText;
     if (!content) return;
 
     const utterance = new SpeechSynthesisUtterance(content);
     utterance.lang = 'ko-KR';
-    utterance.rate = 0.9; // 진중한 분위기를 위해 조금 천천히
-    utterance.pitch = 0.8; // 중후한 바리스타 느낌
-
+    utterance.rate = 0.92;
+    utterance.pitch = 0.85;
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
-
     setIsSpeaking(true);
     window.speechSynthesis.speak(utterance);
   };
 
-  // 📄 [v3.0.0] 신탁 결과 PDF 저장 기능 (황금비율 & 멀티페이지 정밀 타격)
+  // 무료 9:16 요약 결과 카드 PNG 저장
+  const saveSummaryPNG = async () => {
+    const shareNode = document.getElementById('tarot-share-card-9x16');
+    if (!shareNode) return;
+    try {
+      setIsSavingPNG(true);
+      onLogEvent?.('share_png_clicked', { card1: selectedCard?.name, card2: selectedCard2?.name });
+
+      const canvas = await html2canvas(shareNode, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#161311',
+        logging: false,
+      });
+
+      const link = document.createElement('a');
+      link.download = `COFFEELIKE_TAROT_${Date.now().toString().slice(-6)}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      console.error('PNG 저장 오류:', err);
+      alert('이미지 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setIsSavingPNG(false);
+    }
+  };
+
+  const handleShareLink = async () => {
+    const shareUrl = guestDeviceId
+      ? `${SITE_URL}/?ref=${encodeURIComponent(guestDeviceId)}`
+      : `${SITE_URL}/`;
+    const text = `[커피라이크 AI 타로] "${summaryText.slice(0, 60)}" — 로그인 없이 무료로 확인해보세요!`;
+    onLogEvent?.('share_link_clicked', { readingType });
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: '커피라이크 AI 타로', text, url: shareUrl });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError' && navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl).catch(() => {});
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
+    }
+  };
+
+  // A4 전체 PDF 저장 (게스트 모드에서는 900원 VIP 전용 잠금!)
   const saveAsPDF = async () => {
+    if (isGuestMode) {
+      onLogEvent?.('vip_pdf_locked_clicked', { readingType });
+      onOpenVipPdfModal?.();
+      return;
+    }
+
     const element = document.getElementById('tarot-result-sheet');
     if (!element) return;
 
     try {
       setIsSavingPDF(true);
-      
       const getBase64 = async (url) => {
         try {
           const res = await fetch(url, { mode: 'cors' });
@@ -61,23 +148,28 @@ const TarotResultReport = ({
             reader.onloadend = () => resolve(reader.result);
             reader.readAsDataURL(blob);
           });
-        } catch (e) {
-          console.warn('Base64 conversion failed:', e);
+        } catch {
           return url;
         }
       };
 
       const [img1Data, img2Data] = await Promise.all([
         selectedCard ? getBase64(selectedCard.image_url) : Promise.resolve(null),
-        selectedCard2 ? getBase64(selectedCard2.image_url) : Promise.resolve(null)
+        selectedCard2 ? getBase64(selectedCard2.image_url) : Promise.resolve(null),
       ]);
 
       const images = Array.from(element.querySelectorAll('img'));
-      await Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
-        img.onload = resolve;
-        img.onerror = resolve;
-      })));
-      await new Promise(r => setTimeout(r, 1000)); 
+      await Promise.all(
+        images.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((resolve) => {
+                img.onload = resolve;
+                img.onerror = resolve;
+              })
+        )
+      );
+      await new Promise((r) => setTimeout(r, 600));
 
       const TARGET_WIDTH = 800;
       const canvas = await html2canvas(element, {
@@ -89,163 +181,31 @@ const TarotResultReport = ({
         width: TARGET_WIDTH,
         windowWidth: TARGET_WIDTH,
         onclone: (clonedDoc) => {
-          clonedDoc.querySelectorAll('link, style').forEach(el => el.remove());
-
+          clonedDoc.querySelectorAll('link, style').forEach((el) => el.remove());
           const style = clonedDoc.createElement('style');
           style.innerHTML = `
-            * { box-sizing: border-box !important; -webkit-print-color-adjust: exact; }
+            * { box-sizing: border-box !important; }
             body { background: #161311 !important; margin: 0 !important; font-family: sans-serif !important; }
-            #tarot-result-sheet { 
-              width: ${TARGET_WIDTH}px !important; 
-              max-width: ${TARGET_WIDTH}px !important;
-              margin: 0 auto !important; 
-              padding: 30px 40px !important; 
-              background: #161311 !important;
-              color: #eae1dd !important;
-              display: flex !important;
-              flex-direction: column !important;
-              align-items: center !important;
-              gap: 30px !important;
-            }
+            #tarot-result-sheet { width: ${TARGET_WIDTH}px !important; margin: 0 auto !important; padding: 30px 40px !important; background: #161311 !important; color: #eae1dd !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 24px !important; }
             .text-left { text-align: left !important; width: 100% !important; }
-            .flex-col { display: flex !important; flex-direction: column !important; align-items: center !important; }
-            .flex { display: flex !important; }
-            .justify-center { justify-content: center !important; }
-            .gap-4 { gap: 1rem !important; }
-            .gap-30px { gap: 30px !important; }
-            .w-full { width: 100% !important; }
-            .text-white { color: #ffffff !important; }
-            .text-tech-purple { color: #8B5CF6 !important; }
-            .bg-tech-purple\\/10 { background-color: rgba(139, 92, 246, 0.1) !important; }
-            .border-tech-purple { border-color: #8B5CF6 !important; }
-            .border-l-4 { border-left-width: 4px !important; border-left-style: solid !important; }
-            .rounded-r-2xl { border-top-right-radius: 1rem !important; border-bottom-right-radius: 1rem !important; }
-            .rounded-2xl { border-radius: 1rem !important; }
-            .p-4 { padding: 1rem !important; }
-            .p-5 { padding: 1.25rem !important; }
-            .mb-1 { margin-bottom: 0.25rem !important; }
-            .mb-4 { margin-bottom: 1rem !important; }
-            .mb-12 { margin-bottom: 3rem !important; }
-            .font-bold { font-weight: 700 !important; }
-            .font-black { font-weight: 900 !important; }
-            .uppercase { text-transform: uppercase !important; }
-            .tracking-widest { letter-spacing: 0.1em !important; }
-            .italic { font-style: italic !important; }
-            .leading-tight { line-height: 1.25 !important; }
-            .leading-relaxed { line-height: 1.625 !important; }
-            .break-keep { word-break: keep-all !important; }
-            .bg-white\\/\\[0\\.02\\] { background-color: rgba(255, 255, 255, 0.02) !important; }
-            .border-white\\/5 { border: 1px solid rgba(255, 255, 255, 0.05) !important; }
-            p, h4, div { break-inside: avoid !important; }
-            
-            .card-container-pdf { display: flex !important; justify-content: center !important; gap: 30px !important; margin-top: 40px !important; }
-            .card-wrapper-pdf { width: 220px !important; height: 374px !important; border-radius: 20px !important; border: 3px solid rgba(139, 92, 246, 0.5) !important; overflow: hidden !important; position: relative !important; }
-            .card-img-pdf { width: 100% !important; height: 100% !important; object-fit: cover !important; }
           `;
           clonedDoc.head.appendChild(style);
-
-          const clonedElement = clonedDoc.getElementById('tarot-result-sheet');
-          if (clonedElement) {
-             const pxPageHeight = 1131; 
-             const blocks = clonedElement.querySelectorAll('.p-5, .text-left p, h4');
-             
-             blocks.forEach((block) => {
-               const rect = block.getBoundingClientRect();
-               const containerRect = clonedElement.getBoundingClientRect();
-               const relativeTop = rect.top - containerRect.top;
-               const relativeBottom = relativeTop + rect.height;
-               
-               const currentPage = Math.floor(relativeTop / pxPageHeight);
-               const pageBoundary = (currentPage + 1) * pxPageHeight;
-               
-               if (relativeBottom > pageBoundary - 100 && relativeTop < pageBoundary) {
-                 const spacerNeeded = pageBoundary - relativeTop;
-                 const spacer = clonedDoc.createElement('div');
-                 spacer.style.height = `${spacerNeeded}px`;
-                 spacer.style.width = '100%';
-                 spacer.className = 'pdf-page-spacer';
-                 block.parentNode.insertBefore(spacer, block);
-               }
-             });
-
-             const cardContainer = clonedElement.querySelector('.flex.justify-center.gap-4') || 
-                                   clonedElement.querySelector('.animate-in.fade-in.zoom-in');
-             if (cardContainer) {
-               cardContainer.style.display = 'flex';
-               cardContainer.style.justifyContent = 'center';
-               cardContainer.style.gap = '30px'; 
-               cardContainer.style.marginTop = '20px';
-               
-               const imageWrappers = cardContainer.querySelectorAll('div.relative');
-               imageWrappers.forEach((w, idx) => {
-                  w.style.width = '220px'; 
-                  w.style.height = '374px';
-                  w.style.borderRadius = '20px';
-                  w.style.border = '3px solid rgba(139, 92, 246, 0.5)';
-                  
-                  const img = w.querySelector('img');
-                  if (img) {
-                    img.src = idx === 0 ? img1Data : img2Data;
-                    img.style.width = '100%';
-                    img.style.height = '100%';
-                    img.style.objectFit = 'cover';
-                  }
-               });
-             }
-
-             const cardNamesRow = clonedElement.querySelector('.flex.items-center.gap-3.text-white\\/60');
-             if (cardNamesRow) {
-               cardNamesRow.style.display = 'flex';
-               cardNamesRow.style.alignItems = 'center';
-               cardNamesRow.style.justifyContent = 'center';
-               cardNamesRow.style.gap = '20px'; 
-               cardNamesRow.style.marginTop = '10px';
-               cardNamesRow.style.fontSize = '20px';
-               cardNamesRow.style.fontWeight = '900';
-               cardNamesRow.style.color = 'rgba(255, 255, 255, 0.6)';
-               
-               const ampersand = cardNamesRow.querySelector('.text-tech-purple\\/60');
-               if (ampersand) {
-                 ampersand.style.color = '#8B5CF6';
-                 ampersand.style.opacity = '0.6';
-                 ampersand.style.margin = '0 5px';
-                 ampersand.innerText = '&';
-               }
-             }
-
-             const summaryBox = clonedElement.querySelector('.p-5.bg-tech-purple\\/10');
-             if (summaryBox) {
-               summaryBox.style.background = 'rgba(139, 92, 246, 0.15)';
-               summaryBox.style.border = '1px solid rgba(139, 92, 246, 0.3)';
-               const p = summaryBox.querySelector('p');
-               if (p) {
-                 p.style.fontSize = '22px';
-                 p.style.lineHeight = '1.8';
-                 p.style.color = '#ffffff';
-                 p.style.fontWeight = '700';
-               }
-             }
-
-             const paras = clonedElement.querySelectorAll('.text-left p');
-             paras.forEach(p => {
-               p.style.fontSize = '18px';
-               p.style.lineHeight = '1.9';
-               p.style.marginBottom = '20px';
-               p.style.color = '#eae1dd';
-             });
+          const clonedEl = clonedDoc.getElementById('tarot-result-sheet');
+          if (clonedEl) {
+            const imgs = clonedEl.querySelectorAll('img');
+            imgs.forEach((img, idx) => {
+              img.src = idx === 0 ? img1Data || img.src : img2Data || img.src;
+            });
           }
-        }
+        },
       });
 
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
-      
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      
       const imgWidth = pageWidth;
       const imgHeight = (canvas.height * pageWidth) / canvas.width;
-      
       let heightLeft = imgHeight;
       let position = 0;
 
@@ -266,22 +226,19 @@ const TarotResultReport = ({
         heightLeft -= pageHeight;
       }
 
-      const now = new Date();
-      const filename = `COFFEELIKE_REPORT_${now.getTime().toString().slice(-6)}.pdf`;
-      pdf.save(filename);
-      
+      pdf.save(`COFFEELIKE_REPORT_${Date.now().toString().slice(-6)}.pdf`);
     } catch (error) {
-      console.error('❌ PDF 저장 실패:', error);
-      alert('영적 전송 실패: ' + (error.message || '알 수 없는 방해'));
+      console.error('PDF 저장 실패:', error);
+      alert('PDF 저장 실패: ' + (error.message || '알 수 없는 오류'));
     } finally {
       setIsSavingPDF(false);
     }
   };
 
   return (
-    <main className="w-full flex-1 flex flex-col items-center justify-center gap-4 sm:gap-6 animate-in slide-in-from-bottom duration-1000 pb-10 mx-auto relative">
+    <main className="w-full flex-1 flex flex-col items-center justify-center gap-4 sm:gap-6 animate-in slide-in-from-bottom duration-700 pb-10 mx-auto relative">
       {isReadOnly && onClose && (
-        <button 
+        <button
           onClick={onClose}
           className="absolute top-0 right-0 sm:right-4 z-50 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-all shadow-xl backdrop-blur-md border border-white/10"
         >
@@ -289,145 +246,306 @@ const TarotResultReport = ({
         </button>
       )}
 
-      <div className="flex flex-row gap-4 sm:gap-12 mb-12 sm:mb-20 scale-[0.9] sm:scale-105 items-start justify-center w-full max-w-full px-4">
-        <div className="flex flex-col items-center gap-6">
-          <span className="text-xs sm:text-xl text-white/30 font-black uppercase tracking-[0.3em]">현재 실타래</span>
+      {/* 카드 2장 공개 영역 */}
+      <div className="flex flex-row gap-4 sm:gap-12 mb-8 sm:mb-14 scale-[0.9] sm:scale-105 items-start justify-center w-full max-w-full px-4">
+        <div className="flex flex-col items-center gap-4">
+          <span className="text-xs sm:text-base text-white/40 font-black uppercase tracking-[0.25em]">현재 실타래</span>
           <TarotCard card={selectedCard} backImage={backImage} size="medium" isFlipped={isResultCard1Flipped} />
         </div>
-        <div className="hidden lg:flex flex-col items-center justify-center pt-32">
-          <div className="w-16 h-px bg-tech-purple/20 animate-pulse" />
-        </div>
-        <div className="flex flex-col items-center gap-6">
-          <span className="text-xs sm:text-xl text-tech-purple/30 font-black uppercase tracking-[0.3em]">미래 향기</span>
+        <div className="flex flex-col items-center gap-4">
+          <span className="text-xs sm:text-base text-tech-purple/60 font-black uppercase tracking-[0.25em]">미래 향기</span>
           <TarotCard card={selectedCard2} backImage={backImage} size="medium" isFlipped={isResultCard2Flipped} />
         </div>
       </div>
-      <div className="w-full max-w-[440px] glass-panel px-4 py-6 sm:px-6 sm:py-10 flex flex-col gap-8 shadow-2xl relative overflow-hidden text-center mx-auto">
-        <div id="tarot-result-sheet" className="flex flex-col gap-6 sm:gap-10 pb-6">
+
+      {/* 본문 리포트 카드 */}
+      <div className="w-full max-w-[480px] glass-panel px-4 py-6 sm:px-6 sm:py-9 flex flex-col gap-6 shadow-2xl relative overflow-hidden text-center mx-auto">
+        <div id="tarot-result-sheet" className="flex flex-col gap-6 pb-2">
           <div className="flex flex-col items-center gap-2">
-            <div className="px-6 py-2 bg-tech-purple/20 border border-tech-purple/40 rounded-full text-lg text-tech-purple font-black tracking-[0.2em] uppercase">심층 조합 결과</div>
-            
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-tech-purple/20 border border-tech-purple/40 rounded-full text-xs sm:text-sm text-purple-200 font-black tracking-[0.15em] uppercase">
+              {readingType === 'reward_deep'
+                ? '5문단 심층 리딩'
+                : deepResult?.cached
+                ? '즉시 캐시 리딩'
+                : '오늘의 신탁 결과'}
+            </div>
+
             {(selectedCard || selectedCard2) && (
-              <div className="flex justify-center gap-4 mt-6 mb-4 sm:gap-8 sm:mt-10 sm:mb-6 animate-in fade-in zoom-in duration-1000">
+              <div className="flex justify-center gap-5 mt-4 mb-2">
                 {selectedCard && (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-24 sm:w-32 aspect-[9/16] rounded-xl overflow-hidden border-2 border-tech-purple/30 shadow-2xl relative group">
-                      <img 
-                        src={selectedCard.image_url} 
-                        alt={selectedCard.name}
-                        className="w-full h-full object-cover grayscale-[0.2] hover:grayscale-0 transition-all duration-500"
+                  <div className="flex flex-col items-center gap-1.5">
+                    <div className="w-20 sm:w-28 aspect-[9/16] rounded-xl overflow-hidden border-2 border-tech-purple/30 shadow-xl">
+                      <img
+                        src={selectedCard.image_url}
+                        alt={selectedCard.imageAlt || selectedCard.name}
+                        className="w-full h-full object-cover"
                         crossOrigin="anonymous"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                     </div>
-                    <span className="text-[10px] sm:text-xs text-white/40 font-black uppercase tracking-[0.3em] leading-none">Present</span>
+                    <span className="text-[10px] text-white/45 font-bold uppercase tracking-widest">Present</span>
                   </div>
                 )}
                 {selectedCard2 && (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-24 sm:w-32 aspect-[9/16] rounded-xl overflow-hidden border-2 border-tech-purple/30 shadow-2xl relative group">
-                      <img 
-                        src={selectedCard2.image_url} 
-                        alt={selectedCard2.name}
-                        className="w-full h-full object-cover grayscale-[0.2] hover:grayscale-0 transition-all duration-500"
+                  <div className="flex flex-col items-center gap-1.5">
+                    <div className="w-20 sm:w-28 aspect-[9/16] rounded-xl overflow-hidden border-2 border-tech-purple/30 shadow-xl">
+                      <img
+                        src={selectedCard2.image_url}
+                        alt={selectedCard2.imageAlt || selectedCard2.name}
+                        className="w-full h-full object-cover"
                         crossOrigin="anonymous"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                     </div>
-                    <span className="text-[10px] sm:text-xs text-tech-purple/50 font-black uppercase tracking-[0.3em] leading-none">Future</span>
+                    <span className="text-[10px] text-tech-purple/70 font-bold uppercase tracking-widest">Future</span>
                   </div>
                 )}
               </div>
             )}
 
             {(selectedCard || selectedCard2) && (
-              <div className="flex items-center gap-3 text-white/60 font-black tracking-tight mt-2 animate-in fade-in slide-in-from-top-4 duration-1500 fill-mode-both">
+              <div className="flex items-center gap-2 text-white/75 text-sm font-black">
                 {selectedCard && <span>{selectedCard.name.split('(')[0].trim()}</span>}
-                {selectedCard && selectedCard2 && <span className="text-tech-purple/60 mx-2">&</span>}
+                {selectedCard && selectedCard2 && <span className="text-tech-purple">&</span>}
                 {selectedCard2 && <span>{selectedCard2.name.split('(')[0].trim()}</span>}
               </div>
             )}
 
-            <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tighter mt-1 hover:text-tech-purple transition-colors italic">운명의 신탁</h2>
-            <div className="w-12 h-1 bg-tech-purple/40 rounded-full mt-2" />
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight italic">운명의 신탁</h2>
+            <div className="w-12 h-1 bg-tech-purple/50 rounded-full" />
           </div>
 
-           <div className="text-left space-y-6 sm:space-y-8">
-            {deepResult && (deepResult.mainFortune || deepResult.summary) && (
-              <div className="p-5 bg-tech-purple/10 border-l-4 border-tech-purple rounded-r-2xl animate-in slide-in-from-left duration-1000">
-                <h4 className="text-xs font-black text-tech-purple uppercase tracking-widest mb-1">한 줄 요약 (Oracle Summary)</h4>
-                <p className="text-xl sm:text-2xl text-white font-black leading-tight italic break-keep">
-                  "{deepResult.mainFortune || deepResult.summary}"
+          <div className="text-left space-y-5">
+            {summaryText && (
+              <div className="p-4 sm:p-5 bg-tech-purple/10 border-l-4 border-tech-purple rounded-r-2xl">
+                <h4 className="text-[11px] font-black text-tech-purple uppercase tracking-widest mb-1">
+                  한 줄 요약 (Oracle Summary)
+                </h4>
+                <p className="text-lg sm:text-xl text-white font-black leading-snug italic break-keep">
+                  "{summaryText}"
                 </p>
               </div>
             )}
 
-            <div className="prose prose-invert max-w-none">
-              {(() => {
-                let content = "";
-                if (typeof deepResult === 'string') {
-                  content = deepResult;
-                } else if (deepResult && typeof deepResult === 'object') {
-                  content = deepResult.deepInsight || deepResult.interpretation || "";
-                }
-                
-                if (!content) return <p className="text-coffee-light/40 italic">신령님의 말씀이 구름에 가려졌슴다...</p>;
-
-                return content.split('\n\n').filter(p => p.trim()).map((paragraph, idx) => (
-                  <p key={idx} className="text-lg sm:text-xl text-white/90 font-bold leading-relaxed break-keep tracking-tight bg-white/[0.02] p-4 rounded-2xl border border-white/5 hover:border-tech-purple/20 transition-all">
-                    {paragraph.trim()}
-                  </p>
-                ));
-              })()}
+            <div className="space-y-3">
+              {contentText ? (
+                contentText
+                  .split('\n\n')
+                  .filter((p) => p.trim())
+                  .map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="text-sm sm:text-base text-white/90 font-medium leading-relaxed break-keep bg-white/[0.02] p-4 rounded-2xl border border-white/5"
+                    >
+                      {paragraph.trim()}
+                    </p>
+                  ))
+              ) : (
+                <p className="text-coffee-light/40 italic">신탁 메시지를 불러오지 못했습니다.</p>
+              )}
             </div>
+
+            {coffeePairing && (
+              <CoffeePairingBanner
+                coffeePairing={coffeePairing}
+                onClickAffiliate={(slot) => onLogEvent?.('affiliate_clicked', { slot })}
+              />
+            )}
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col gap-4">
-          <button 
+        {/* Aha! Moment 직후 심층 확장 영역 (게스트 무료 요약 유저 전용) */}
+        {isGuestMode && readingType !== 'reward_deep' && !isReadOnly && (
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-tech-blue/15 via-tech-purple/15 to-transparent border border-tech-blue/30 text-left space-y-3">
+            <div className="flex items-center gap-2 text-xs font-black text-tech-blue uppercase tracking-wider">
+              <Sparkles size={14} /> 더 깊은 5문단 심층 해설 열기
+            </div>
+            <p className="text-xs text-white/75 leading-relaxed break-keep">
+              추가로 궁금한 점을 적고 짧은 스폰서 카드(10초)를 보거나 친구에게 공유하면, 방금 나온 2카드로 5문단 심층 해설을 무료로 열어드립니다.
+            </p>
+            <input
+              type="text"
+              value={followUpQuestion}
+              onChange={(e) => setFollowUpQuestion(e.target.value)}
+              placeholder="후속 질문 (예: 먼저 연락해도 될까요? / 언제쯤 풀릴까요?)"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-tech-blue text-xs sm:text-sm text-white outline-none placeholder:text-white/30"
+            />
+            <button
+              type="button"
+              onClick={() => onRequestDeepUpgrade?.(followUpQuestion)}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-tech-blue to-tech-purple text-white font-black text-xs sm:text-sm hover:opacity-95 transition-all"
+            >
+              스폰서·공유로 5문단 심층 해설 무료 열기 →
+            </button>
+          </div>
+        )}
+
+        {/* 액션 버튼 묶음 */}
+        <div className="pt-2 flex flex-col gap-3">
+          {/* 무료 PNG 저장 + 링크 공유 */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={saveSummaryPNG}
+              disabled={isSavingPNG}
+              className="py-3.5 rounded-xl bg-coffee-light hover:bg-white text-coffee-dark font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
+            >
+              {isSavingPNG ? <Loader2 size={16} className="animate-spin" /> : <ImageDown size={16} />}
+              요약 카드 저장(무료)
+            </button>
+            <button
+              type="button"
+              onClick={handleShareLink}
+              className="py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-white/15 transition-all"
+            >
+              {shareCopied ? <Check size={16} className="text-emerald-300" /> : <Share2 size={16} />}
+              {shareCopied ? '복사 완료!' : '친구에게 공유'}
+            </button>
+          </div>
+
+          <button
+            type="button"
             onClick={toggleSpeech}
-            className={`w-full font-black py-4 rounded-2xl text-lg uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] flex items-center justify-center gap-3 border ${
-              isSpeaking 
-              ? 'bg-red-500/20 border-red-500/40 text-red-400' 
-              : 'bg-tech-blue/20 border-tech-blue/40 text-tech-blue hover:bg-tech-blue/30'
+            className={`w-full font-bold py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 border ${
+              isSpeaking
+                ? 'bg-red-500/20 border-red-500/40 text-red-300'
+                : 'bg-tech-blue/15 border-tech-blue/35 text-blue-200 hover:bg-tech-blue/25'
             }`}
           >
-            {isSpeaking ? <Square size={20} fill="currentColor" /> : <Volume2 size={20} />}
-            {isSpeaking ? '낭독 중단 (Stop)' : '바리스타 음성으로 듣기'}
+            {isSpeaking ? <Square size={16} fill="currentColor" /> : <Volume2 size={16} />}
+            {isSpeaking ? '낭독 중단' : '음성으로 듣기'}
           </button>
 
-          <button 
+          {/* A4 전체 PDF 저장 (게스트는 900원 VIP 전용 잠금!) */}
+          <button
+            type="button"
             onClick={saveAsPDF}
             disabled={isSavingPDF}
-            className="w-full bg-tech-purple text-white font-black py-4 rounded-2xl text-lg uppercase tracking-[0.2em] hover:bg-tech-purple/80 transition-all shadow-2xl active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-50"
+            className={`w-full font-black py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 border ${
+              isGuestMode
+                ? 'bg-amber-500/10 border-amber-400/30 text-amber-200 hover:bg-amber-500/20'
+                : 'bg-tech-purple border-tech-purple text-white hover:bg-tech-purple/80'
+            } disabled:opacity-50`}
           >
             {isSavingPDF ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 size={16} className="animate-spin" />
+            ) : isGuestMode ? (
+              <Lock size={15} />
             ) : (
-              <Download size={20} />
+              <Download size={16} />
             )}
-            {isSavingPDF ? 'PDF 저장 중...' : '결과 PDF 저장'}
+            {isSavingPDF
+              ? 'PDF 저장 중...'
+              : isGuestMode
+              ? 'A4 전체 PDF 소장 (900원 VIP 전용 · 오픈 예정)'
+              : '결과 PDF 저장'}
           </button>
 
           {isReadOnly ? (
-            <button 
-              onClick={onClose} 
-              className="w-full bg-white/10 text-white font-black py-4 rounded-2xl text-lg uppercase tracking-[0.2em] hover:bg-white/20 transition-all shadow-2xl active:scale-[0.98]"
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full bg-white/10 text-white font-bold py-3.5 rounded-xl text-sm hover:bg-white/20 transition-all"
             >
-              닫기 (Close)
+              닫기
             </button>
           ) : (
-            <button 
-              onClick={handleStartNew} 
-              className="w-full bg-white/10 text-white font-black py-4 rounded-2xl text-lg uppercase tracking-[0.2em] hover:bg-white/20 transition-all shadow-2xl active:scale-[0.98]"
+            <button
+              type="button"
+              onClick={handleStartNew}
+              className="w-full bg-white/10 text-white font-bold py-3.5 rounded-xl text-sm hover:bg-white/20 transition-all"
             >
               새로운 상담 시작
             </button>
           )}
         </div>
-        <footer className="mt-6 text-[8px] sm:text-[9px] text-coffee-light/10 font-medium uppercase tracking-[0.3em] text-center w-full">
-          © 2026 COFFEELIKE. POWERED BY HOLOGRAPHIC BARISTA AI.
+
+        <footer className="mt-2 text-[9px] text-coffee-light/20 font-medium uppercase tracking-[0.25em] text-center w-full">
+          © 2026 COFFEELIKE · DALBIT MARU.
         </footer>
+      </div>
+
+      {/* 오프스크린 9:16 무료 요약 공유 카드 템플릿 */}
+      <div
+        id="tarot-share-card-9x16"
+        aria-hidden="true"
+        style={{
+          position: 'fixed',
+          left: '-9999px',
+          top: 0,
+          width: '360px',
+          height: '640px',
+          background: 'linear-gradient(160deg, #2b1f16 0%, #161311 55%, #1c162b 100%)',
+          color: '#ffffff',
+          padding: '28px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          fontFamily: 'Manrope, Pretendard, sans-serif',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '11px', letterSpacing: '0.28em', color: '#e1c1a4', fontWeight: 700 }}>
+            COFFEELIKE AI TAROT
+          </div>
+          <div style={{ fontSize: '20px', fontWeight: 900, marginTop: '6px' }}>오늘의 운명 리포트</div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', margin: '12px 0' }}>
+          {selectedCard && (
+            <div style={{ width: '132px', textAlign: 'center' }}>
+              <img
+                src={selectedCard.image_url}
+                alt=""
+                crossOrigin="anonymous"
+                style={{ width: '132px', height: '234px', objectFit: 'cover', borderRadius: '14px', border: '2px solid rgba(0,122,255,0.6)' }}
+              />
+              <div style={{ fontSize: '12px', fontWeight: 800, marginTop: '6px', color: '#93c5fd' }}>
+                {selectedCard.name.split('(')[0].trim()}
+              </div>
+            </div>
+          )}
+          {selectedCard2 && (
+            <div style={{ width: '132px', textAlign: 'center' }}>
+              <img
+                src={selectedCard2.image_url}
+                alt=""
+                crossOrigin="anonymous"
+                style={{ width: '132px', height: '234px', objectFit: 'cover', borderRadius: '14px', border: '2px solid rgba(191,64,191,0.6)' }}
+              />
+              <div style={{ fontSize: '12px', fontWeight: 800, marginTop: '6px', color: '#d8b4fe' }}>
+                {selectedCard2.name.split('(')[0].trim()}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div
+          style={{
+            background: 'rgba(255,255,255,0.06)',
+            borderLeft: '4px solid #BF40BF',
+            borderRadius: '12px',
+            padding: '14px',
+            fontSize: '14px',
+            fontWeight: 800,
+            lineHeight: 1.5,
+          }}
+        >
+          "{summaryText.slice(0, 95) || '오늘의 운명의 향기가 당신을 향하고 있습니다.'}"
+        </div>
+
+        {coffeePairing && (
+          <div style={{ fontSize: '11px', color: '#fcd34d', lineHeight: 1.4, textAlign: 'center' }}>
+            ☕ {coffeePairing.slice(0, 75)}
+          </div>
+        )}
+
+        <div style={{ textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '12px' }}>
+          <div style={{ fontSize: '11px', color: '#e1c1a4', fontWeight: 700 }}>
+            로그인 없이 무료 1일 1회 체험하기
+          </div>
+          <div style={{ fontSize: '13px', fontWeight: 900, color: '#60a5fa', marginTop: '2px' }}>
+            tarot.dalbitai.com
+          </div>
+        </div>
       </div>
     </main>
   );

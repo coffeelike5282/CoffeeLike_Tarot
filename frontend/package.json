@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/generate-sitemap.mjs && node scripts/prerender-seo.mjs",
+    "build:vite": "vite build",
+    "seo:export": "node scripts/export-tarot-cards.mjs",
+    "seo:indexnow": "node scripts/ping-indexnow.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
