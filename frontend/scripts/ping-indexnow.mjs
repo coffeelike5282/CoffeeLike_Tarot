@@ -13,13 +13,13 @@ const KEY = 'e4b7c29a6f1d4830b5a2c9e8d1f0734a';
 const cards = JSON.parse(fs.readFileSync(path.join(frontendRoot, 'src', 'data', 'tarotCards.json'), 'utf8'));
 const urlList = [
   `${SITE_URL}/`,
-  `${SITE_URL}/today`,
-  `${SITE_URL}/love`,
-  `${SITE_URL}/career`,
-  `${SITE_URL}/money`,
-  `${SITE_URL}/yes-no`,
-  `${SITE_URL}/cards`,
-  ...cards.map((c) => `${SITE_URL}/cards/${c.slug}`),
+  `${SITE_URL}/today/`,
+  `${SITE_URL}/love/`,
+  `${SITE_URL}/career/`,
+  `${SITE_URL}/money/`,
+  `${SITE_URL}/yes-no/`,
+  `${SITE_URL}/cards/`,
+  ...cards.map((c) => `${SITE_URL}/cards/${c.slug}/`),
 ];
 
 async function ping() {

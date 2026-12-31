@@ -120,7 +120,7 @@ const homeBody = `
   <h1>달빛마루 AI 타로 — 로그인 없이 무료 1일 1회 AI 타로</h1>
   <p>78장 라이더-웨이트 풀덱과 현재×미래 2카드 6,006가지 조합으로 오늘의 운세, 연애운, 재물운, 직업운을 로그인 없이 즉시 무료로 확인하세요.</p>
   <nav>
-    <a href="/today">오늘의 타로</a> | <a href="/love">연애운 타로</a> | <a href="/career">직업운 타로</a> | <a href="/money">금전운 타로</a> | <a href="/yes-no">예스/노 타로</a> | <a href="/cards">78장 타로 대백과</a>
+    <a href="/today/">오늘의 타로</a> | <a href="/love/">연애운 타로</a> | <a href="/career/">직업운 타로</a> | <a href="/money/">금전운 타로</a> | <a href="/yes-no/">예스/노 타로</a> | <a href="/cards/">78장 타로 대백과</a>
   </nav>
 </main>`;
 writeRoute(
@@ -136,7 +136,7 @@ count++;
 
 // 2. 테마 랜딩 5종
 for (const t of THEMES) {
-  const canonical = `${SITE_URL}${t.path}`;
+  const canonical = `${SITE_URL}${t.path}/`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
@@ -152,14 +152,14 @@ for (const t of THEMES) {
 <main style="max-width:720px;margin:0 auto;padding:24px;color:#eae1dd;font-family:sans-serif;background:#161311">
   <h1>${escapeHtml(t.h1)}</h1>
   <p>${escapeHtml(t.description)}</p>
-  <p><a href="/">메인으로 돌아가기</a> | <a href="/cards">78장 타로 카드 대백과</a></p>
+  <p><a href="/">메인으로 돌아가기</a> | <a href="/cards/">78장 타로 카드 대백과</a></p>
 </main>`;
   writeRoute(t.path, replaceMeta(template, { title: t.title, description: t.description, canonical, jsonLd, bodyHtml }));
   count++;
 }
 
 // 3. /cards 대백과 인덱스
-const cardsIndexCanonical = `${SITE_URL}/cards`;
+const cardsIndexCanonical = `${SITE_URL}/cards/`;
 const cardsIndexJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -169,7 +169,7 @@ const cardsIndexJsonLd = {
   hasPart: cards.map((c) => ({
     '@type': 'DefinedTerm',
     name: `${c.koreanName} (${c.englishName})`,
-    url: `${SITE_URL}/cards/${c.slug}`,
+    url: `${SITE_URL}/cards/${c.slug}/`,
   })),
 };
 const cardsIndexBody = `
@@ -177,7 +177,7 @@ const cardsIndexBody = `
   <h1>타로 카드 78장 뜻 대백과</h1>
   <p>메이저 아르카나 22장과 완드·컵·소드·펜타클 56장 전체의 키워드, 정방향·역방향 의미, 핵심 심층 해석을 확인하세요.</p>
   <ul>
-    ${cards.map((c) => `<li><a href="/cards/${c.slug}">${escapeHtml(c.koreanName)} (${escapeHtml(c.englishName)})</a> — ${escapeHtml(c.keywords.slice(0, 3).join(', '))}</li>`).join('\n    ')}
+    ${cards.map((c) => `<li><a href="/cards/${c.slug}/">${escapeHtml(c.koreanName)} (${escapeHtml(c.englishName)})</a> — ${escapeHtml(c.keywords.slice(0, 3).join(', '))}</li>`).join('\n    ')}
   </ul>
 </main>`;
 writeRoute(
@@ -194,7 +194,7 @@ count++;
 
 // 4. /cards/:slug 개별 카드 78페이지
 for (const c of cards) {
-  const canonical = `${SITE_URL}/cards/${c.slug}`;
+  const canonical = `${SITE_URL}/cards/${c.slug}/`;
   const ogImage = c.image_url?.startsWith('http') ? c.image_url : `${SITE_URL}${c.image_url}`;
   const deep = c.deep_interpretation || {};
   const lightList = (c.meanings?.light || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('');
@@ -208,7 +208,7 @@ for (const c of cards) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: '홈', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: '타로 대백과', item: `${SITE_URL}/cards` },
+          { '@type': 'ListItem', position: 2, name: '타로 대백과', item: `${SITE_URL}/cards/` },
           { '@type': 'ListItem', position: 3, name: `${c.koreanName} (${c.englishName})`, item: canonical },
         ],
       },
@@ -217,14 +217,14 @@ for (const c of cards) {
         name: `${c.koreanName} (${c.englishName})`,
         description: c.seoDescription,
         url: canonical,
-        inDefinedTermSet: `${SITE_URL}/cards`,
+        inDefinedTermSet: `${SITE_URL}/cards/`,
       },
     ],
   };
 
   const bodyHtml = `
 <main style="max-width:780px;margin:0 auto;padding:24px;color:#eae1dd;font-family:sans-serif;background:#161311">
-  <nav><a href="/">홈</a> / <a href="/cards">78장 타로 대백과</a> / ${escapeHtml(c.koreanName)}</nav>
+  <nav><a href="/">홈</a> / <a href="/cards/">78장 타로 대백과</a> / ${escapeHtml(c.koreanName)}</nav>
   <h1>${escapeHtml(c.koreanName)} (${escapeHtml(c.englishName)}) 타로 카드 뜻</h1>
   <p>분류: ${escapeHtml(c.suitLabel)} | 키워드: ${escapeHtml(c.keywords.join(', '))}</p>
   ${deep.oracle_message ? `<blockquote>${escapeHtml(deep.oracle_message)}</blockquote>` : ''}

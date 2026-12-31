@@ -11,12 +11,12 @@
 
 ## 주요 서비스 페이지
 - [무료 AI 타로 메인](https://tarot.dalbitai.com/): 즉시 카드 뽑기 및 오늘의 신탁 체험
-- [오늘의 타로 운세](https://tarot.dalbitai.com/today): 데일리 운세 및 주의 포인트
-- [연애운·속마음 타로](https://tarot.dalbitai.com/love): 썸·재회·연애 흐름 분석
-- [직업운·이직운 타로](https://tarot.dalbitai.com/career): 커리어·취업·이직 타이밍
-- [금전운·재물운 타로](https://tarot.dalbitai.com/money): 재정 균형과 기회 점검
-- [예스/노 결정 타로](https://tarot.dalbitai.com/yes-no): 빠른 의사결정 2카드 리딩
-- [78장 타로 카드 대백과](https://tarot.dalbitai.com/cards): 78장 전체 정/역방향 의미 및 심층 해석
+- [오늘의 타로 운세](https://tarot.dalbitai.com/today/): 데일리 운세 및 주의 포인트
+- [연애운·속마음 타로](https://tarot.dalbitai.com/love/): 썸·재회·연애 흐름 분석
+- [직업운·이직운 타로](https://tarot.dalbitai.com/career/): 커리어·취업·이직 타이밍
+- [금전운·재물운 타로](https://tarot.dalbitai.com/money/): 재정 균형과 기회 점검
+- [예스/노 결정 타로](https://tarot.dalbitai.com/yes-no/): 빠른 의사결정 2카드 리딩
+- [78장 타로 카드 대백과](https://tarot.dalbitai.com/cards/): 78장 전체 정/역방향 의미 및 심층 해석
 
 ## 확장 문서
 - [전체 78장 카드 상세 인덱스 (llms-full.txt)](https://tarot.dalbitai.com/llms-full.txt)

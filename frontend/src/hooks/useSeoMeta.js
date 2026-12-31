@@ -34,8 +34,9 @@ export const useSeoMeta = ({
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    const cleanPath = path.startsWith('/') ? path : '/' + path;
-    const canonicalUrl = `${SITE_URL}${cleanPath === '/' ? '/' : cleanPath}`;
+    const rawPath = path.startsWith('/') ? path : '/' + path;
+    const cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '') + '/';
+    const canonicalUrl = `${SITE_URL}${cleanPath}`;
     const ogImageUrl = image.startsWith('http') ? image : `${SITE_URL}${image}`;
 
     document.title = title;
