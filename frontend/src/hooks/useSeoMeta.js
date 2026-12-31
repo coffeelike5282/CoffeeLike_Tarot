@@ -25,7 +25,7 @@ function upsertCanonical(href) {
 }
 
 export const useSeoMeta = ({
-  title = '커피라이크 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
+  title = '달빛마루 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
   description = '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요.',
   path = '/',
   image = '/og-image.png',

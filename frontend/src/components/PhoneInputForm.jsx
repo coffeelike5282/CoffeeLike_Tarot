@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coffee, ChevronRight, Loader2 } from 'lucide-react';
+import { Moon, ChevronRight, Loader2 } from 'lucide-react';
 
 const PhoneInputForm = ({ 
   phonePart2, 
@@ -21,9 +21,9 @@ const PhoneInputForm = ({
       <div className="w-full max-w-[440px] glass-panel px-4 py-6 sm:px-6 sm:py-10 space-y-8 animate-in fade-in zoom-in duration-700 shadow-2xl shadow-black/80 flex flex-col items-center">
         <div className="flex flex-col items-center gap-4 mb-4 w-full text-center">
           <div className="p-4 bg-coffee-dark/50 rounded-full border border-coffee-light/10 shadow-lg glow-coffee">
-            <Coffee className="text-coffee-light w-10 h-10" />
+            <Moon className="text-coffee-light w-10 h-10" />
           </div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">COFFEELIKE TAROT</h1>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">DALBIT MARU TAROT</h1>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-8 w-full flex flex-col items-center">
@@ -75,8 +75,8 @@ const PhoneInputForm = ({
             {loading ? <Loader2 className="animate-spin" /> : <>운명의 문 열기 <ChevronRight size={20} /></>}
           </button>
         </form>
-        <footer className="mt-6 text-[8px] sm:text-[9px] text-coffee-light/10 font-medium uppercase tracking-[0.3em] text-center w-full">
-          © 2026 COFFEELIKE. POWERED BY HOLOGRAPHIC BARISTA AI.
+        <footer className="mt-6 text-[8px] sm:text-[9px] text-coffee-light/20 font-medium uppercase tracking-[0.3em] text-center w-full">
+          © 2026 DALBIT MARU. POWERED BY ORACLE AI.
         </footer>
       </div>
     </main>

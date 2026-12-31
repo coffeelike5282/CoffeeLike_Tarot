@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Coffee, Ticket } from 'lucide-react';
+import { Moon, Ticket } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { useGuestSession } from './hooks/useGuestSession';
 import { useSeoMeta } from './hooks/useSeoMeta';
@@ -90,8 +90,8 @@ function App() {
   const seoMeta = useMemo(() => {
     if (isO2OQuery || isAdmin || entryMode === 'delivery' || entryMode === 'instore') {
       return {
-        title: '커피라이크 AI 타로 | 매장·QR 전용',
-        description: '커피라이크 매장 및 배달 QR 전용 타로룸입니다.',
+        title: '달빛마루 AI 타로 | 매장·QR 전용',
+        description: '달빛마루 매장 및 QR 전용 타로룸입니다.',
         path: '/',
         noindex: true,
       };
@@ -122,7 +122,7 @@ function App() {
       };
     }
     return {
-      title: '커피라이크 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
+      title: '달빛마루 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
       description: '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요.',
       path: '/',
     };
@@ -729,10 +729,10 @@ function App() {
               className="flex items-center gap-3 group"
             >
               <div className="w-11 h-11 sm:w-12 sm:h-12 bg-coffee-dark rounded-full flex items-center justify-center border border-coffee-light/25 shadow-lg neon-shadow">
-                <Coffee className="text-coffee-light w-5 h-5 sm:w-6 sm:h-6" />
+                <Moon className="text-coffee-light w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <span className="font-heading text-xl sm:text-2xl font-black tracking-tight text-white">
-                COFFEELIKE <span className="text-tech-blue">TAROT</span>
+                DALBIT MARU <span className="text-tech-blue">TAROT</span>
               </span>
             </a>
             {route.page === 'home' && isGuestMode && !requestStatus && (
@@ -797,7 +797,7 @@ function App() {
         {/* 하단 O2O 보조 입장 버튼 (기존 매장/QR 고객 동선 100% 보존) */}
         {!isAdmin && !exchangeToken && isGuestMode && !showO2OSelector && (
           <footer className="w-full max-w-[720px] pt-8 pb-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40 z-10">
-            <span>© 2026 달빛마루(DALBIT MARU) · COFFEELIKE TAROT</span>
+            <span>© 2026 달빛마루(DALBIT MARU) · AI TAROT</span>
             <div className="flex items-center gap-4">
               <a
                 href="/cards"

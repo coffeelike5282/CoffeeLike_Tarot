@@ -290,7 +290,7 @@ function buildPrompt(
   card2: Record<string, any>,
   previousContext: Record<string, any> | null
 ) {
-  let prompt = "당신은 20년 경력의 베테랑 타로 마스터 '커피라이크 오라클'입니다.\n";
+  let prompt = "당신은 20년 경력의 베테랑 타로 마스터 '달빛마루 오라클'입니다.\n";
   prompt += "과장된 공포나 단정적 예언 대신 따뜻하고 현실적이며 통찰력 있는 한국어로 오직 타로 상담 내용만 작성하십시오.\n\n";
   prompt += "[전달 사항]\n";
   prompt += "질문: " + question + "\n";

@@ -93,7 +93,7 @@ const UnlockGateModal = ({
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: '커피라이크 AI 타로', text: shareText, url: shareUrl });
+        await navigator.share({ title: '달빛마루 AI 타로', text: shareText, url: shareUrl });
       } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
         setShareCopied(true);

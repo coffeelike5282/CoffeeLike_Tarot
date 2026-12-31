@@ -89,25 +89,25 @@ const THEMES = [
   {
     path: '/love',
     h1: '연애운 · 속마음 무료 AI 타로',
-    title: '연애운 타로 무료 · 상대방 속마음 AI 타로 | 커피라이크 타로',
+    title: '연애운 타로 무료 · 상대방 속마음 AI 타로 | 달빛마루 타로',
     description: '연애운과 상대방 속마음, 재회 흐름을 로그인 없이 무료 AI 타로로 확인하세요. 현재 관계의 기운과 앞으로의 전개, 맞춤 행동 조언을 제공합니다.',
   },
   {
     path: '/career',
     h1: '직업운 · 이직운 무료 AI 타로',
-    title: '직업운·이직운 무료 AI 타로 | 커피라이크 타로',
+    title: '직업운·이직운 무료 AI 타로 | 달빛마루 타로',
     description: '로그인 없이 무료로 보는 직업운·이직운 AI 타로. 현재 커리어의 흐름과 앞으로의 기회, 피해야 할 선택까지 78장 타로 조합으로 분석합니다.',
   },
   {
     path: '/money',
     h1: '금전운 · 재물운 무료 AI 타로',
-    title: '금전운·재물운 무료 AI 타로 | 커피라이크 타로',
+    title: '금전운·재물운 무료 AI 타로 | 달빛마루 타로',
     description: '금전운, 재물운, 사업운을 로그인 없이 무료 AI 타로로 확인하세요. 과장된 공포나 헛된 약속 대신 현실적인 재정 흐름과 주의점을 안내합니다.',
   },
   {
     path: '/yes-no',
     h1: '예스 / 노 결정 무료 AI 타로',
-    title: '예스 노 타로 무료 · 빠른 결정 AI 타로 | 커피라이크 타로',
+    title: '예스 노 타로 무료 · 빠른 결정 AI 타로 | 달빛마루 타로',
     description: '지금 연락할까, 신청할까, 미룰까? 로그인 없이 무료로 보는 예스 노 AI 타로. 긍정/보류 신호와 선택 시 주의할 포인트를 3초 만에 확인하세요.',
   },
 ];
@@ -117,7 +117,7 @@ let count = 0;
 // 1. 홈(/) — JS 미실행 크롤러용 핵심 본문 프리렌더링
 const homeBody = `
 <main style="max-width:720px;margin:0 auto;padding:24px;color:#eae1dd;font-family:sans-serif;background:#161311">
-  <h1>커피라이크 AI 타로 — 로그인 없이 무료 1일 1회 AI 타로</h1>
+  <h1>달빛마루 AI 타로 — 로그인 없이 무료 1일 1회 AI 타로</h1>
   <p>78장 라이더-웨이트 풀덱과 현재×미래 2카드 6,006가지 조합으로 오늘의 운세, 연애운, 재물운, 직업운을 로그인 없이 즉시 무료로 확인하세요.</p>
   <nav>
     <a href="/today">오늘의 타로</a> | <a href="/love">연애운 타로</a> | <a href="/career">직업운 타로</a> | <a href="/money">금전운 타로</a> | <a href="/yes-no">예스/노 타로</a> | <a href="/cards">78장 타로 대백과</a>
@@ -126,7 +126,7 @@ const homeBody = `
 writeRoute(
   '/',
   replaceMeta(template, {
-    title: '커피라이크 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
+    title: '달빛마루 AI 타로 | 로그인 없이 무료 1일 1회 AI 타로 리딩',
     description: '78장 라이더-웨이트 풀덱과 6,006가지 2카드 조합으로 오늘의 운세·연애운·재물운·직업운을 로그인 없이 즉시 무료로 확인하세요.',
     canonical: `${SITE_URL}/`,
     bodyHtml: homeBody,

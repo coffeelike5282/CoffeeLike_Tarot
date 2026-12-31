@@ -17,19 +17,19 @@ const SeoFaqSection = ({ onNavigate }) => {
 
   return (
     <section
-      aria-label="커피라이크 AI 타로 소개 및 자주 묻는 질문"
+      aria-label="달빛마루 AI 타로 소개 및 자주 묻는 질문"
       className="w-full max-w-[720px] mt-10 sm:mt-14 space-y-10 text-left px-1"
     >
       {/* 핵심 소개 블록 (SEO/GEO 인용 친화적 구조) */}
-      <article className="glass-panel p-6 sm:p-8 space-y-5 border border-white/10">
+      <article className="glass-panel p-6 sm:p-8 space-y-5 border border-white/15 rounded-3xl">
         <div className="inline-flex items-center gap-2 text-xs font-black text-tech-blue uppercase tracking-widest">
-          <Sparkles size={14} /> COFFEELIKE AI TAROT
+          <Sparkles size={14} /> DALBIT MARU AI TAROT
         </div>
         <h2 className="text-xl sm:text-2xl font-black text-white leading-tight break-keep">
           로그인 없이 3초 만에 여는 무료 AI 타로 상담
         </h2>
         <p className="text-sm sm:text-base text-coffee-light/80 leading-relaxed break-keep">
-          커피라이크 AI 타로는 <strong>78장 라이더-웨이트 풀덱</strong>을 기반으로 현재와 미래 <strong>2카드 6,006가지 조합</strong>을 분석합니다.
+          달빛마루 AI 타로는 <strong>78장 라이더-웨이트 풀덱</strong>을 기반으로 현재와 미래 <strong>2카드 6,006가지 조합</strong>을 분석합니다.
           회원가입·전화번호·강제 전면 광고 없이 하루 1회 즉시 무료로 체험하고, 내 고민에 맞춘 핵심 통찰과 실천 조언을 받아 보세요.
         </p>
 
@@ -60,7 +60,7 @@ const SeoFaqSection = ({ onNavigate }) => {
               key={theme.slug}
               href={theme.path}
               onClick={(e) => handleLink(e, theme.path)}
-              className="p-3 rounded-xl bg-white/[0.04] hover:bg-tech-blue/15 border border-white/10 hover:border-tech-blue/40 text-center text-xs sm:text-sm font-bold text-white/90 transition-all"
+              className="last:col-span-2 sm:last:col-span-1 p-3.5 rounded-xl bg-white/[0.04] hover:bg-tech-blue/15 border border-white/10 hover:border-tech-blue/40 text-center text-xs sm:text-sm font-bold text-white/90 transition-all"
             >
               {theme.chipLabel}
             </a>

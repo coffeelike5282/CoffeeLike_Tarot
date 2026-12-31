@@ -87,7 +87,7 @@ const TarotResultReport = ({
       });
 
       const link = document.createElement('a');
-      link.download = `COFFEELIKE_TAROT_${Date.now().toString().slice(-6)}.png`;
+      link.download = `DALBITMARU_TAROT_${Date.now().toString().slice(-6)}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     } catch (err) {
@@ -102,12 +102,12 @@ const TarotResultReport = ({
     const shareUrl = guestDeviceId
       ? `${SITE_URL}/?ref=${encodeURIComponent(guestDeviceId)}`
       : `${SITE_URL}/`;
-    const text = `[커피라이크 AI 타로] "${summaryText.slice(0, 60)}" — 로그인 없이 무료로 확인해보세요!`;
+    const text = `[달빛마루 AI 타로] "${summaryText.slice(0, 60)}" — 로그인 없이 무료로 확인해보세요!`;
     onLogEvent?.('share_link_clicked', { readingType });
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: '커피라이크 AI 타로', text, url: shareUrl });
+        await navigator.share({ title: '달빛마루 AI 타로', text, url: shareUrl });
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(`${text}\n${shareUrl}`);
         setShareCopied(true);
@@ -222,7 +222,7 @@ const TarotResultReport = ({
         heightLeft -= pageHeight;
       }
 
-      pdf.save(`COFFEELIKE_REPORT_${Date.now().toString().slice(-6)}.pdf`);
+      pdf.save(`DALBITMARU_REPORT_${Date.now().toString().slice(-6)}.pdf`);
     } catch (error) {
       console.error('PDF 저장 실패:', error);
       alert('PDF 저장 실패: ' + (error.message || '알 수 없는 오류'));
@@ -255,7 +255,7 @@ const TarotResultReport = ({
       </div>
 
       {/* 본문 리포트 카드 */}
-      <div className="w-full max-w-[480px] glass-panel px-4 py-6 sm:px-6 sm:py-9 flex flex-col gap-6 shadow-2xl relative overflow-hidden text-center mx-auto">
+      <div className="w-full max-w-[560px] glass-panel px-5 py-7 sm:px-8 sm:py-9 flex flex-col gap-6 shadow-2xl relative overflow-hidden text-center mx-auto border border-white/15 rounded-3xl">
         <div id="tarot-result-sheet" className="flex flex-col gap-6 pb-2">
           <div className="flex flex-col items-center gap-2">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-tech-purple/20 border border-tech-purple/40 rounded-full text-xs sm:text-sm text-purple-200 font-black tracking-[0.15em] uppercase">
@@ -447,8 +447,8 @@ const TarotResultReport = ({
           )}
         </div>
 
-        <footer className="mt-2 text-[9px] text-coffee-light/20 font-medium uppercase tracking-[0.25em] text-center w-full">
-          © 2026 COFFEELIKE · DALBIT MARU.
+        <footer className="mt-2 text-[10px] text-coffee-light/25 font-medium uppercase tracking-[0.25em] text-center w-full">
+          © 2026 DALBIT MARU TAROT.
         </footer>
       </div>
 
@@ -473,7 +473,7 @@ const TarotResultReport = ({
       >
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: '11px', letterSpacing: '0.28em', color: '#e1c1a4', fontWeight: 700 }}>
-            COFFEELIKE AI TAROT
+            DALBIT MARU AI TAROT
           </div>
           <div style={{ fontSize: '20px', fontWeight: 900, marginTop: '6px' }}>오늘의 운명 리포트</div>
         </div>

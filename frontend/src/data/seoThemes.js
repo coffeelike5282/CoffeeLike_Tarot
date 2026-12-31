@@ -1,10 +1,10 @@
 export const SITE_URL = (import.meta.env?.VITE_SITE_URL || 'https://tarot.dalbitai.com').replace(/\/$/, '');
 
 export const PRESET_CHIPS = [
-  { id: 'today', label: '오늘의 운세', prompt: '오늘의 전체적인 운세와 주의할 점을 알려주세요.' },
-  { id: 'love', label: '연애·인연', prompt: '지금 연애운과 상대방의 마음, 다가올 인연의 흐름이 궁금해요.' },
-  { id: 'money', label: '금전·재물', prompt: '앞으로의 금전운과 재물 흐름, 지출에서 조심할 점을 알려주세요.' },
-  { id: 'career', label: '이직·진로', prompt: '현재 일과 진로, 이직 타이밍에 대한 현실적인 조언이 필요해요.' },
+  { id: 'today', label: '오늘의 운세', prompt: '오늘의 전체 운세와 주의할 점을 알려주세요.' },
+  { id: 'love', label: '연애·인연', prompt: '현재 연애운과 상대방의 속마음이 궁금합니다.' },
+  { id: 'money', label: '금전·재물', prompt: '앞으로의 금전운과 재물 흐름을 알려주세요.' },
+  { id: 'career', label: '이직·진로', prompt: '현재 진로와 이직 타이밍에 대해 조언해 주세요.' },
 ];
 
 export const THEME_CONFIGS = {
@@ -16,7 +16,7 @@ export const THEME_CONFIGS = {
     h1: '오늘의 무료 AI 타로',
     subtitle: '오늘의 흐름과 꼭 챙길 한 가지를 3초 만에 가볍고 깊이 있게 확인해 보세요.',
     description: '로그인 없이 무료로 보는 오늘의 타로 운세. 78장 타로 카드 중 현재와 미래 2장을 뽑아 오늘의 핵심 통찰과 조언을 즉시 받아보세요.',
-    defaultPrompt: '오늘의 전체적인 운세와 주의할 점을 알려주세요.',
+    defaultPrompt: '오늘의 전체 운세와 주의할 점을 알려주세요.',
     faq: [
       {
         q: '오늘의 타로는 하루에 몇 번 볼 수 있나요?',
@@ -32,11 +32,11 @@ export const THEME_CONFIGS = {
     slug: 'love',
     path: '/love',
     chipLabel: '연애·인연',
-    title: '연애운 타로 무료 · 상대방 속마음 AI 타로 | 커피라이크 타로',
+    title: '연애운 타로 무료 · 상대방 속마음 AI 타로 | 달빛마루 타로',
     h1: '연애운 · 속마음 무료 AI 타로',
     subtitle: '썸, 재회, 연인과의 관계 흐름을 두 장의 카드로 담백하고 깊이 있게 읽어 드립니다.',
     description: '연애운과 상대방 속마음, 재회 흐름을 로그인 없이 무료 AI 타로로 확인하세요. 현재 관계의 기운과 앞으로의 전개, 맞춤 행동 조언을 제공합니다.',
-    defaultPrompt: '지금 연애운과 상대방의 마음, 다가올 인연의 흐름이 궁금해요.',
+    defaultPrompt: '현재 연애운과 상대방의 속마음이 궁금합니다.',
     faq: [
       {
         q: '상대방 속마음 타로는 어떻게 질문하면 좋을까요?',
@@ -52,11 +52,11 @@ export const THEME_CONFIGS = {
     slug: 'career',
     path: '/career',
     chipLabel: '이직·진로',
-    title: '직업운·이직운 무료 AI 타로 | 커피라이크 타로',
+    title: '직업운·이직운 무료 AI 타로 | 달빛마루 타로',
     h1: '직업운 · 이직운 무료 AI 타로',
     subtitle: '취업, 승진, 이직 타이밍과 지금 직장 내 변수에 대한 현실적인 나침반을 받아 보세요.',
     description: '로그인 없이 무료로 보는 직업운·이직운 AI 타로. 현재 커리어의 흐름과 앞으로의 기회, 피해야 할 선택까지 78장 타로 조합으로 분석합니다.',
-    defaultPrompt: '현재 일과 진로, 이직 타이밍에 대한 현실적인 조언이 필요해요.',
+    defaultPrompt: '현재 진로와 이직 타이밍에 대해 조언해 주세요.',
     faq: [
       {
         q: '이직을 고민할 때 타로 카드는 어떻게 활용하나요?',
@@ -72,11 +72,11 @@ export const THEME_CONFIGS = {
     slug: 'money',
     path: '/money',
     chipLabel: '금전·재물',
-    title: '금전운·재물운 무료 AI 타로 | 커피라이크 타로',
+    title: '금전운·재물운 무료 AI 타로 | 달빛마루 타로',
     h1: '금전운 · 재물운 무료 AI 타로',
     subtitle: '수입과 지출의 균형, 새로운 사업·부업 기회의 타이밍을 차분하게 짚어 드립니다.',
     description: '금전운, 재물운, 사업운을 로그인 없이 무료 AI 타로로 확인하세요. 과장된 공포나 헛된 약속 대신 현실적인 재정 흐름과 주의점을 안내합니다.',
-    defaultPrompt: '앞으로의 금전운과 재물 흐름, 지출에서 조심할 점을 알려주세요.',
+    defaultPrompt: '앞으로의 금전운과 재물 흐름을 알려주세요.',
     faq: [
       {
         q: '금전운 타로로 투자 종목을 물어봐도 되나요?',
@@ -92,11 +92,11 @@ export const THEME_CONFIGS = {
     slug: 'yes-no',
     path: '/yes-no',
     chipLabel: '예스/노 결정',
-    title: '예스 노 타로 무료 · 빠른 결정 AI 타로 | 커피라이크 타로',
+    title: '예스 노 타로 무료 · 빠른 결정 AI 타로 | 달빛마루 타로',
     h1: '예스 / 노 결정 무료 AI 타로',
     subtitle: '망설이는 선택이 있을 때, 현재와 미래 두 장의 카드로 나아갈 방향을 명쾌하게 정리하세요.',
     description: '지금 연락할까, 신청할까, 미룰까? 로그인 없이 무료로 보는 예스 노 AI 타로. 긍정/보류 신호와 선택 시 주의할 포인트를 3초 만에 확인하세요.',
-    defaultPrompt: '지금 고민 중인 선택을 진행하는 것이 좋을지 예스/노 방향과 이유를 알려주세요.',
+    defaultPrompt: '고민 중인 선택을 진행해도 좋을지 알려주세요.',
     faq: [
       {
         q: '예스/노 타로는 얼마나 자주 다시 봐도 되나요?',
@@ -114,7 +114,7 @@ export const THEME_LIST = Object.values(THEME_CONFIGS);
 
 export const MAIN_FAQ_ITEMS = [
   {
-    q: '커피라이크 AI 타로는 정말 로그인 없이 무료인가요?',
+    q: '달빛마루 AI 타로는 정말 로그인 없이 무료인가요?',
     a: '네. 일반 웹 방문자는 회원가입이나 전화번호 입력 없이 1일 1회 기본 AI 타로 리딩(현재·미래 2카드 요약 3문단)을 즉시 무료로 체험할 수 있습니다. 한국 시간 자정(KST)마다 무료 1회가 초기화됩니다.',
   },
   {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coffee, RefreshCcw, Zap, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Moon, RefreshCcw, Zap, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import TarotCard from './TarotCard';
 
 const OracleWaitingRoom = ({ 
@@ -26,9 +26,9 @@ const OracleWaitingRoom = ({
         <div className="w-full max-w-[440px] glass-panel px-4 py-6 sm:px-6 sm:py-10 flex flex-col items-center justify-center gap-10 shadow-2xl relative overflow-hidden min-h-[500px]">
           <div className="flex flex-col items-center gap-4 mb-2 w-full text-center">
             <div className="p-3 bg-coffee-dark/50 rounded-full border border-coffee-light/10 shadow-lg glow-coffee scale-90">
-              <Coffee className="text-coffee-light w-8 h-8" />
+              <Moon className="text-coffee-light w-8 h-8" />
             </div>
-            <h1 className="text-lg sm:text-xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">COFFEELIKE TAROT</h1>
+            <h1 className="text-lg sm:text-xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">DALBIT MARU TAROT</h1>
           </div>
           
           <div className="flex flex-col items-center gap-8 py-6 w-full animate-in fade-in duration-500">
@@ -61,7 +61,7 @@ const OracleWaitingRoom = ({
             </button>
           </div>
           <footer className="mt-4 text-[8px] sm:text-[9px] text-coffee-light/10 font-medium uppercase tracking-[0.3em] text-center w-full">
-            © 2026 COFFEELIKE. POWERED BY HOLOGRAPHIC BARISTA AI.
+            © 2026 DALBIT MARU. POWERED BY ORACLE AI.
           </footer>
         </div>
       </main>
@@ -75,9 +75,9 @@ const OracleWaitingRoom = ({
         <div className="w-full max-w-[440px] glass-panel px-4 py-6 sm:px-6 sm:py-10 flex flex-col items-center justify-center gap-10 shadow-2xl relative overflow-hidden min-h-[500px]">
           <div className="flex flex-col items-center gap-4 mb-2 w-full text-center">
             <div className="p-3 bg-coffee-dark/50 rounded-full border border-coffee-light/10 shadow-lg glow-coffee scale-90">
-              <Coffee className="text-coffee-light w-8 h-8" />
+              <Moon className="text-coffee-light w-8 h-8" />
             </div>
-            <h1 className="text-lg sm:text-xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">COFFEELIKE TAROT</h1>
+            <h1 className="text-lg sm:text-xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">DALBIT MARU TAROT</h1>
           </div>
           <div className="flex flex-col items-center gap-6 py-10">
             <div className="relative">
@@ -87,7 +87,7 @@ const OracleWaitingRoom = ({
             <h2 className="text-xl font-black text-tech-purple uppercase tracking-[0.2em] animate-pulse">운명의 향기를 조합 중...</h2>
           </div>
           <footer className="mt-4 text-[8px] sm:text-[9px] text-coffee-light/10 font-medium uppercase tracking-[0.3em] text-center w-full">
-            © 2026 COFFEELIKE. POWERED BY HOLOGRAPHIC BARISTA AI.
+            © 2026 DALBIT MARU. POWERED BY ORACLE AI.
           </footer>
         </div>
       </main>
@@ -101,9 +101,9 @@ const OracleWaitingRoom = ({
         <div className="w-full max-w-[440px] glass-panel px-4 py-6 sm:px-6 sm:py-10 flex flex-col items-center justify-center gap-10 shadow-2xl relative overflow-hidden min-h-[500px]">
           <div className="flex flex-col items-center gap-4 mb-2 w-full text-center">
             <div className="p-3 bg-coffee-dark/50 rounded-full border border-coffee-light/10 shadow-lg glow-coffee scale-90">
-              <Coffee className="text-coffee-light w-8 h-8" />
+              <Moon className="text-coffee-light w-8 h-8" />
             </div>
-            <h1 className="text-lg sm:text-xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">COFFEELIKE TAROT</h1>
+            <h1 className="text-lg sm:text-xl font-black text-white tracking-widest uppercase italic bg-clip-text text-transparent bg-gradient-to-r from-coffee-light to-white w-full text-center">DALBIT MARU TAROT</h1>
           </div>
           <div className="relative flex items-center justify-center">
             <div className="w-40 h-40 rounded-full border-[6px] border-tech-blue/10 border-t-tech-blue animate-spin" />
@@ -164,7 +164,7 @@ const OracleWaitingRoom = ({
             </div>
           </div>
           <footer className="mt-4 text-[8px] sm:text-[9px] text-coffee-light/10 font-medium uppercase tracking-[0.3em] text-center w-full">
-            © 2026 COFFEELIKE. POWERED BY HOLOGRAPHIC BARISTA AI.
+            © 2026 DALBIT MARU. POWERED BY ORACLE AI.
           </footer>
         </div>
       </main>
@@ -235,7 +235,7 @@ const OracleWaitingRoom = ({
           </div>
 
           <footer className="mt-4 text-[8px] sm:text-[9px] text-coffee-light/10 font-medium uppercase tracking-[0.3em] text-center w-full">
-            © 2026 COFFEELIKE. POWERED BY HOLOGRAPHIC BARISTA AI.
+            © 2026 DALBIT MARU. POWERED BY ORACLE AI.
           </footer>
         </div>
       </main>

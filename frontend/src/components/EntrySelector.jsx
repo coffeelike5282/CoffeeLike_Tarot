@@ -62,8 +62,8 @@ const EntrySelector = ({ setEntryMode }) => {
           </button>
         </div>
 
-        <footer className="text-[10px] text-white/10 font-bold uppercase tracking-[0.4em] pt-4 border-t border-white/5 w-full text-center">
-          COFFEELIKE SECRET TAROT ROOM
+        <footer className="text-[10px] text-white/15 font-bold uppercase tracking-[0.4em] pt-4 border-t border-white/5 w-full text-center">
+          DALBIT MARU SECRET TAROT ROOM
         </footer>
       </div>
     </main>

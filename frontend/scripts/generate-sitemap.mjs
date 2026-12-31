@@ -45,13 +45,13 @@ fs.writeFileSync(path.join(distDir, 'sitemap.xml'), xml, 'utf8');
 
 // llms-full.txt 자동 생성 (78장 전체 요약 포함)
 const llmsFull = [
-  '# 커피라이크 AI 타로 (CoffeeLike Tarot) — 전체 리소스 인덱스',
+  '# 달빛마루 AI 타로 (DALBIT MARU TAROT) — 전체 리소스 인덱스',
   '',
   `기준 URL: ${SITE_URL}`,
   `최종 업데이트: ${today}`,
   '',
   '## 서비스 개요',
-  '커피라이크 AI 타로는 달빛마루(DALBIT MARU)가 운영하는 무료 AI 타로 웹 서비스입니다.',
+  '달빛마루 AI 타로는 달빛마루(DALBIT MARU)가 운영하는 무료 AI 타로 웹 서비스입니다.',
   '로그인·전화번호·강제 전면 광고 없이 1일 1회 기본 AI 타로(현재×미래 2카드 6,006가지 조합) 상담을 즉시 제공합니다.',
   '',
   '## 테마별 무료 AI 타로',
