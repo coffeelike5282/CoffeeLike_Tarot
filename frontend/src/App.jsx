@@ -231,6 +231,19 @@ function App() {
     localStorage.removeItem('tarot_question');
   };
 
+  const scrollToPageTop = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const resetTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    };
+    resetTop();
+    window.requestAnimationFrame(() => {
+      resetTop();
+    });
+  }, []);
+
   const handleLogout = () => {
     setIsAdmin(false);
     authLogout?.();
@@ -251,11 +264,17 @@ function App() {
     setDeepResult(null);
     setRequestId(null);
     setWaitNumber('');
-    setQuestion('');
-    setPresetCategory(null);
+    if (route.page === 'theme' && route.theme) {
+      setPresetCategory(route.theme.slug);
+      setQuestion(route.theme.defaultPrompt);
+    } else {
+      setQuestion('');
+      setPresetCategory(null);
+    }
     setIsGateOpen(false);
     setPendingUpgradeQuestion('');
     clearTarotSession();
+    scrollToPageTop();
   };
 
   const handleLogin = async (e) => {
@@ -666,6 +685,7 @@ function App() {
           selectedCard2={selectedCard2}
           backImage={backImage}
           manualCheckStatus={manualCheckStatus}
+          onResetConsultation={() => handleStartNewConsultation(false)}
         />
       );
     }

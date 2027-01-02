@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Download,
   Loader2,
@@ -42,6 +42,14 @@ const TarotResultReport = ({
   const [showFollowUpPrompt, setShowFollowUpPrompt] = useState(false);
   const followUpSectionRef = useRef(null);
   const followUpTextareaRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   const handleFollowUpChange = (val) => {
     setFollowUpQuestion(val);

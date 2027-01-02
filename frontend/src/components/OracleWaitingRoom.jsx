@@ -17,7 +17,8 @@ const OracleWaitingRoom = ({
   selectedCard,
   selectedCard2,
   backImage,
-  manualCheckStatus // 수동 동기화 함수 추가
+  manualCheckStatus, // 수동 동기화 함수 추가
+  onResetConsultation = null
 }) => {
   // 에러 화면
   if (requestStatus === 'error') {
@@ -54,7 +55,15 @@ const OracleWaitingRoom = ({
             </button>
 
             <button 
-               onClick={() => { setRequestStatus(null); setSelectedCard(null); setSelectedCard2(null); }}
+               onClick={() => {
+                 if (onResetConsultation) {
+                   onResetConsultation();
+                 } else {
+                   setRequestStatus(null);
+                   setSelectedCard(null);
+                   setSelectedCard2(null);
+                 }
+               }}
                className="text-[10px] text-coffee-light/30 font-bold uppercase tracking-widest hover:text-white transition-colors"
             >
               상담 취소하고 처음으로
