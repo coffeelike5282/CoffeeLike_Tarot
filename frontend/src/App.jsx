@@ -705,19 +705,29 @@ function App() {
     );
   };
 
+  // 카드 뽑기 이후 질문 선택·대기 구간에서는 하단 탐색 링크 및 보조 버튼이 시작 CTA와 시선 경쟁하지 않도록 집중 모드 적용
+  const isInActiveReadingStep = Boolean(
+    (route.page === 'home' || route.page === 'theme') &&
+      ((selectedCard && requestStatus !== 'approved') ||
+        requestStatus === 'pending' ||
+        requestStatus === 'processing' ||
+        requestStatus === 'processing_init' ||
+        isCasting2)
+  );
+
   return (
     <div
       className={`min-h-screen w-full coffee-gradient-bg flex flex-col items-center ${
-        isAdmin ? 'justify-start pt-6 overflow-y-auto' : 'justify-start py-6 sm:py-10 overflow-x-hidden'
+        isAdmin ? 'justify-start pt-6 overflow-y-auto' : 'justify-start py-3.5 sm:py-8 overflow-x-hidden'
       } px-4`}
     >
-      <div className="max-w-[960px] w-full flex flex-col items-center gap-5 sm:gap-7 text-center relative mx-auto">
+      <div className="max-w-[960px] w-full flex flex-col items-center gap-3.5 sm:gap-6 text-center relative mx-auto">
         <div className="absolute -top-20 -left-20 w-64 h-64 bg-tech-blue/10 rounded-full blur-[80px] animate-pulse-subtle pointer-events-none" />
         <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-tech-purple/10 rounded-full blur-[80px] animate-pulse-subtle pointer-events-none" />
 
         {/* 공통 상단 헤더 */}
         {!exchangeToken && !isAdmin && (entryMode === 'guest' || user) && (
-          <header className="flex flex-col items-center gap-2 z-10 w-full">
+          <header className="flex flex-col items-center gap-1 sm:gap-2 z-10 w-full">
             <a
               href="/"
               onClick={(e) => {
@@ -726,17 +736,17 @@ function App() {
                 setEntryMode('guest');
                 navigate('/');
               }}
-              className="flex items-center gap-3 group"
+              className="flex items-center gap-2.5 sm:gap-3 group"
             >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 bg-coffee-dark rounded-full flex items-center justify-center border border-coffee-light/25 shadow-lg neon-shadow">
-                <Moon className="text-coffee-light w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="w-9 h-9 sm:w-12 sm:h-12 bg-coffee-dark rounded-full flex items-center justify-center border border-coffee-light/25 shadow-lg neon-shadow">
+                <Moon className="text-coffee-light w-4 h-4 sm:w-6 sm:h-6" />
               </div>
-              <span className="font-heading text-xl sm:text-2xl font-black tracking-tight text-white">
+              <span className="font-heading text-lg sm:text-2xl font-black tracking-tight text-white">
                 DALBIT MARU <span className="text-tech-blue">TAROT</span>
               </span>
             </a>
-            {route.page === 'home' && isGuestMode && !requestStatus && (
-              <h1 className="text-sm sm:text-base font-bold text-coffee-light/85 break-keep">
+            {route.page === 'home' && isGuestMode && !requestStatus && !selectedCard && (
+              <h1 className="text-xs sm:text-base font-bold text-coffee-light/85 break-keep">
                 로그인 없이 3초 만에 보는 무료 AI 타로 상담
               </h1>
             )}
@@ -783,20 +793,26 @@ function App() {
           ) : route.page === 'card_detail' ? (
             <CardDetailPage slug={route.slug} onNavigate={navigate} onDrawWithCard={handleDrawWithCard} />
           ) : route.page === 'theme' ? (
-            <ThemeLandingPage theme={route.theme} onNavigate={navigate}>
+            <ThemeLandingPage
+              theme={route.theme}
+              onNavigate={navigate}
+              isInActiveReadingStep={isInActiveReadingStep}
+            >
               {renderDrawOrResult()}
             </ThemeLandingPage>
           ) : (
             <>
               {renderDrawOrResult()}
-              {isGuestMode && !requestStatus && <SeoFaqSection onNavigate={navigate} />}
+              {isGuestMode && !requestStatus && !isInActiveReadingStep && (
+                <SeoFaqSection onNavigate={navigate} />
+              )}
             </>
           )}
         </div>
 
-        {/* 하단 O2O 보조 입장 버튼 (기존 매장/QR 고객 동선 100% 보존) */}
-        {!isAdmin && !exchangeToken && isGuestMode && !showO2OSelector && (
-          <footer className="w-full max-w-[720px] pt-8 pb-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40 z-10">
+        {/* 하단 O2O 보조 입장 버튼 (리딩 진행 구간에서는 시작 버튼과 시선 경쟁하지 않도록 숨김, 초기 탐색·결과 완료 화면에서는 보존) */}
+        {!isAdmin && !exchangeToken && isGuestMode && !showO2OSelector && !isInActiveReadingStep && (
+          <footer className="w-full max-w-[720px] pt-6 pb-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40 z-10">
             <span>© 2026 달빛마루(DALBIT MARU) · AI TAROT</span>
             <div className="flex items-center gap-4">
               <a
