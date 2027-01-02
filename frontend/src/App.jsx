@@ -571,6 +571,16 @@ function App() {
   }, [isGuestMode, requestId, requestStatus, handleStatusUpdate]);
 
   useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      (requestStatus === 'processing' ||
+        requestStatus === 'processing_init' ||
+        requestStatus === 'pending' ||
+        requestStatus === 'approved') &&
+      window.scrollY > 0
+    ) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     if (requestStatus === 'approved') {
       const t1 = setTimeout(() => setIsResultCard1Flipped(true), 600);
       const t2 = setTimeout(() => setIsResultCard2Flipped(true), 1200);

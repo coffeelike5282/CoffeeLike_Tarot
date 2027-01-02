@@ -20,7 +20,6 @@ const OracleDrawSection = ({
   setPresetCategory = null,
   onOpenGate = null,
 }) => {
-  const questionPanelRef = useRef(null);
   const inlineCtaRef = useRef(null);
   const [isInlineCtaVisible, setIsInlineCtaVisible] = useState(true);
 
@@ -34,19 +33,14 @@ const OracleDrawSection = ({
     if (setPresetCategory) setPresetCategory(null);
   };
 
-  // 카드 앞면 공개 직후 질문 선택 · 시작 버튼 영역으로 부드럽게 자동 스크롤
+  // 새 카드를 뽑아 카드 공개 무대로 진입할 때만 화면 상단으로 정렬
+  // (하단 고정 시작 바가 있으므로 카드 플립 후 강제 하향 자동 스크롤은 제거하여 카드 이미지와 해설 감상 시간을 보장)
   useEffect(() => {
-    if (!selectedCard || !firstCardFlipped) return;
-    const timer = setTimeout(() => {
-      if (questionPanelRef.current) {
-        questionPanelRef.current.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
-      }
-    }, 320);
-    return () => clearTimeout(timer);
-  }, [selectedCard, firstCardFlipped]);
+    if (!selectedCard || typeof window === 'undefined') return;
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [selectedCard]);
 
   // 본문 내 시작 버튼이 화면 밖에 있을 때 하단 고정 시작 버튼 노출
   useEffect(() => {
@@ -87,9 +81,9 @@ const OracleDrawSection = ({
     const showStickyBottomBar = firstCardFlipped && !isInlineCtaVisible;
 
     return (
-      <main className="w-full flex-1 flex flex-col items-center justify-center gap-5 sm:gap-7 mx-auto py-2 sm:py-5 pb-24 sm:pb-8 animate-in fade-in zoom-in duration-500">
-        <div className="flex flex-col items-center justify-center gap-5 sm:gap-7 w-full">
-          <div className="mb-1 sm:mb-3">
+      <main className="w-full flex-1 flex flex-col items-center justify-start gap-3.5 sm:gap-6 mx-auto py-1 sm:py-4 pb-24 sm:pb-8 animate-in fade-in zoom-in duration-500">
+        <div className="flex flex-col items-center justify-start gap-3.5 sm:gap-6 w-full">
+          <div>
             <TarotCard
               card={selectedCard}
               backImage={backImage}
@@ -100,23 +94,16 @@ const OracleDrawSection = ({
           </div>
 
           <div
-            ref={questionPanelRef}
-            className="w-full max-w-[560px] glass-panel px-5 py-6 sm:px-8 sm:py-8 space-y-5 mx-auto border border-white/15 rounded-3xl scroll-mt-4"
+            className={`w-full max-w-[560px] glass-panel px-4 py-4 sm:px-8 sm:py-7 space-y-4 sm:space-y-5 mx-auto border border-white/15 rounded-3xl transition-all duration-700 ${
+              firstCardFlipped
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-2 pointer-events-none'
+            }`}
           >
-            <div className="space-y-2.5 text-center">
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-tech-blue font-black text-xl sm:text-3xl tracking-[0.04em] uppercase">
-                  {selectedCard.name.includes('(') ? selectedCard.name.split('(')[0].trim() : selectedCard.name}
-                </span>
-                {selectedCard.name.includes('(') && (
-                  <span className="text-tech-blue/50 font-bold text-[11px] sm:text-sm tracking-[0.2em] uppercase">
-                    {selectedCard.name.split('(')[1].replace(')', '').trim()}
-                  </span>
-                )}
-                <h3 className="text-[11px] sm:text-xs font-black text-white/40 tracking-[0.28em] uppercase mt-2 border-t border-white/10 pt-3 w-full">
-                  오늘의 첫 번째 카드
-                </h3>
-              </div>
+            <div className="space-y-1.5 sm:space-y-2 text-center">
+              <h3 className="text-[11px] sm:text-xs font-black text-tech-blue/80 tracking-[0.24em] uppercase">
+                오늘의 첫 번째 카드 해설
+              </h3>
               <p className="text-sm sm:text-lg font-bold text-white/95 tracking-tight leading-relaxed break-keep max-w-[460px] mx-auto">
                 {selectedCard.fortune_telling?.join(' ') || '카드의 의미를 읽는 중입니다...'}
               </p>
