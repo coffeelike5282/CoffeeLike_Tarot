@@ -439,6 +439,9 @@ function App() {
     if (cards.length === 0 || !selectedCard) return;
 
     if (isGuestMode) {
+      if (!presetCategory && !(question || '').trim()) {
+        return;
+      }
       await startGuestReading('free_daily', null, question, null);
       return;
     }

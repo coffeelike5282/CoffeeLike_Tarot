@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Loader2, RefreshCcw, Moon, Sparkles, ChevronRight, Zap } from 'lucide-react';
+import { Loader2, RefreshCcw, Moon, Sparkles, ChevronRight, Zap, AlertCircle } from 'lucide-react';
 import TarotCard from './TarotCard';
 import { PRESET_CHIPS } from '../data/seoThemes';
 
@@ -21,14 +21,30 @@ const OracleDrawSection = ({
   onOpenGate = null,
 }) => {
   const inlineCtaRef = useRef(null);
+  const questionPanelRef = useRef(null);
+  const chipsAndInputRef = useRef(null);
   const [isInlineCtaVisible, setIsInlineCtaVisible] = useState(true);
+  const [promptedCardKey, setPromptedCardKey] = useState(null);
+  const [selectionPromptTick, setSelectionPromptTick] = useState(0);
+
+  const currentCardKey = selectedCard?.slug || selectedCard?.name || null;
+  const hasCategoryOrQuestion = Boolean(presetCategory) || Boolean((question || '').trim());
+  const showSelectionPrompt =
+    isGuestMode &&
+    Boolean(currentCardKey) &&
+    promptedCardKey === currentCardKey &&
+    !hasCategoryOrQuestion;
 
   const handleSelectChip = (chip) => {
+    setPromptedCardKey(null);
     setQuestion(chip.prompt);
     setPresetCategory?.(chip.id);
   };
 
   const handleManualQuestionChange = (val) => {
+    if (val.trim()) {
+      setPromptedCardKey(null);
+    }
     setQuestion(val);
     if (setPresetCategory) setPresetCategory(null);
   };
@@ -64,12 +80,43 @@ const OracleDrawSection = ({
   }, [selectedCard]);
 
   const handlePrimaryAction = () => {
+    if (isGuestMode && !hasCategoryOrQuestion) {
+      setPromptedCardKey(currentCardKey);
+      setSelectionPromptTick((prev) => prev + 1);
+      return;
+    }
     if (isGuestMode && freeRemaining <= 0) {
       onOpenGate?.('daily_limit');
       return;
     }
     startDeepProcess();
   };
+
+  // 미입력 상태에서 무료 리딩 결과 보기를 눌렀을 때 카테고리 칩 4개와 직접 입력 박스가 모두 보이도록 스크롤 유도
+  useEffect(() => {
+    if (selectionPromptTick === 0 || typeof window === 'undefined') return undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      const targetEl = chipsAndInputRef.current || questionPanelRef.current;
+      const panelEl = questionPanelRef.current || targetEl;
+      if (!targetEl || !panelEl) return;
+
+      const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+      const panelRect = panelEl.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      const topOffset = viewportH >= 720 ? 28 : 14;
+
+      const nextScrollTop =
+        panelRect.height + topOffset + 16 <= viewportH
+          ? window.scrollY + panelRect.top - topOffset
+          : window.scrollY + targetRect.top - 10;
+
+      window.scrollTo({
+        top: Math.max(0, Math.round(nextScrollTop)),
+        behavior: 'smooth',
+      });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [selectionPromptTick]);
 
   const primaryButtonLabel = isGuestMode
     ? freeRemaining <= 0
@@ -109,7 +156,14 @@ const OracleDrawSection = ({
               </p>
             </div>
 
-            <div className="p-4 sm:p-6 bg-white/[0.03] border border-white/10 rounded-2xl space-y-3.5 sm:space-y-4">
+            <div
+              ref={questionPanelRef}
+              className={`p-4 sm:p-6 rounded-2xl space-y-3.5 sm:space-y-4 transition-colors duration-300 border ${
+                showSelectionPrompt
+                  ? 'bg-amber-500/[0.05] border-amber-400/45'
+                  : 'bg-white/[0.03] border-white/10'
+              }`}
+            >
               {isGuestMode ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <span className="text-sm sm:text-base font-black text-purple-200 text-left break-keep">
@@ -132,36 +186,55 @@ const OracleDrawSection = ({
                 </p>
               )}
 
-              {/* 추천 질문 칩 4종: 모바일 2×2 / 데스크톱 4×1 균등 정렬 */}
-              {isGuestMode && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-                  {PRESET_CHIPS.map((chip) => {
-                    const active = presetCategory === chip.id;
-                    return (
-                      <button
-                        key={chip.id}
-                        type="button"
-                        onClick={() => handleSelectChip(chip)}
-                        className={`w-full h-10 px-2 rounded-xl text-xs sm:text-[13px] font-bold transition-all border inline-flex items-center justify-center gap-1 whitespace-nowrap ${
-                          active
-                            ? 'bg-tech-blue text-white border-tech-blue shadow-lg shadow-tech-blue/30'
-                            : 'bg-white/[0.05] text-white/85 border-white/10 hover:border-tech-blue/40 hover:bg-white/[0.09] hover:text-white'
-                        }`}
-                      >
-                        <Zap size={12} className={active ? 'text-white shrink-0' : 'text-tech-blue shrink-0'} />
-                        <span>{chip.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div ref={chipsAndInputRef} className="space-y-3 sm:space-y-3.5">
+                {showSelectionPrompt && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className="flex items-start gap-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-bold text-amber-200 leading-relaxed break-keep shadow-lg shadow-amber-500/10 animate-in fade-in duration-300"
+                  >
+                    <AlertCircle size={16} className="text-amber-300 shrink-0 mt-0.5" />
+                    <span>
+                      네 가지 카테고리 중에서 하나를 고르거나, 궁금한 사항을 아래에 직접 입력해 주세요.
+                    </span>
+                  </div>
+                )}
 
-              <textarea
-                value={question}
-                onChange={(e) => handleManualQuestionChange(e.target.value)}
-                placeholder="예: 올해 연애운이 궁금합니다. / 이직 타이밍은 어떨까요? (미입력 시 오늘의 운세가 적용됩니다.)"
-                className="w-full bg-black/45 border border-white/15 focus:border-tech-blue rounded-xl px-4 py-3 text-white text-sm sm:text-[15px] leading-relaxed break-keep outline-none transition-all min-h-[84px] sm:min-h-[96px] resize-none placeholder:text-white/30"
-              />
+                {/* 추천 질문 칩 4종: 모바일 2×2 / 데스크톱 4×1 균등 정렬 */}
+                {isGuestMode && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+                    {PRESET_CHIPS.map((chip) => {
+                      const active = presetCategory === chip.id;
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          onClick={() => handleSelectChip(chip)}
+                          className={`w-full h-10 px-2 rounded-xl text-xs sm:text-[13px] font-bold transition-all border inline-flex items-center justify-center gap-1 whitespace-nowrap ${
+                            active
+                              ? 'bg-tech-blue text-white border-tech-blue shadow-lg shadow-tech-blue/30'
+                              : showSelectionPrompt
+                                ? 'bg-white/[0.08] text-white border-amber-300/40 hover:border-tech-blue/50 hover:bg-white/[0.12]'
+                                : 'bg-white/[0.05] text-white/85 border-white/10 hover:border-tech-blue/40 hover:bg-white/[0.09] hover:text-white'
+                          }`}
+                        >
+                          <Zap size={12} className={active ? 'text-white shrink-0' : 'text-tech-blue shrink-0'} />
+                          <span>{chip.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <textarea
+                  value={question}
+                  onChange={(e) => handleManualQuestionChange(e.target.value)}
+                  placeholder="예: 올해 연애운이 궁금합니다. / 이직 타이밍은 어떨까요?"
+                  className={`w-full bg-black/45 border focus:border-tech-blue rounded-xl px-4 py-3 text-white text-sm sm:text-[15px] leading-relaxed break-keep outline-none transition-all min-h-[84px] sm:min-h-[96px] resize-none placeholder:text-white/30 ${
+                    showSelectionPrompt ? 'border-amber-300/40' : 'border-white/15'
+                  }`}
+                />
+              </div>
 
               <div ref={inlineCtaRef}>
                 <button
