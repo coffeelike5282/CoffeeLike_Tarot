@@ -18,7 +18,6 @@ const OracleDrawSection = ({
   freeRemaining = 1,
   presetCategory = null,
   setPresetCategory = null,
-  onOpenGate = null,
 }) => {
   const inlineCtaRef = useRef(null);
   const questionPanelRef = useRef(null);
@@ -85,10 +84,6 @@ const OracleDrawSection = ({
       setSelectionPromptTick((prev) => prev + 1);
       return;
     }
-    if (isGuestMode && freeRemaining <= 0) {
-      onOpenGate?.('daily_limit');
-      return;
-    }
     startDeepProcess();
   };
 
@@ -118,11 +113,7 @@ const OracleDrawSection = ({
     return () => window.cancelAnimationFrame(rafId);
   }, [selectionPromptTick]);
 
-  const primaryButtonLabel = isGuestMode
-    ? freeRemaining <= 0
-      ? '무료 심층 리딩 결과 열기 (스폰서·공유)'
-      : '무료 리딩 결과 보기'
-    : '심층 타로 신청';
+  const primaryButtonLabel = isGuestMode ? '무료 리딩 결과 보기' : '심층 타로 신청';
 
   if (selectedCard) {
     const showStickyBottomBar = firstCardFlipped && !isInlineCtaVisible;
@@ -169,14 +160,8 @@ const OracleDrawSection = ({
                   <span className="text-sm sm:text-base font-black text-purple-200 text-left break-keep">
                     어떤 고민으로 미래 카드를 열어볼까요?
                   </span>
-                  <span
-                    className={`self-start sm:self-auto shrink-0 text-[11px] font-bold px-3 py-1 rounded-full border ${
-                      freeRemaining > 0
-                        ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-                        : 'bg-amber-500/15 border-amber-400/35 text-amber-300'
-                    }`}
-                  >
-                    {freeRemaining > 0 ? '오늘 무료 1회 남음' : '무료 소진 · 추가 가능'}
+                  <span className="self-start sm:self-auto shrink-0 text-[11px] font-bold px-3 py-1 rounded-full border bg-emerald-500/15 border-emerald-400/35 text-emerald-300">
+                    {freeRemaining > 0 ? '오늘 무료 1회 남음' : '무료 기본 리딩 제공'}
                   </span>
                 </div>
               ) : (
@@ -242,11 +227,8 @@ const OracleDrawSection = ({
                   onClick={handlePrimaryAction}
                   className="w-full bg-gradient-to-r from-tech-blue via-indigo-500 to-tech-purple hover:brightness-110 active:scale-[0.99] text-white font-black text-sm sm:text-base py-4 rounded-2xl transition-all flex items-center justify-center gap-2 group shadow-lg shadow-tech-purple/25"
                 >
-                  {isGuestMode && freeRemaining <= 0 && <Sparkles size={18} />}
                   <span>{primaryButtonLabel}</span>
-                  {!(isGuestMode && freeRemaining <= 0) && (
-                    <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  )}
+                  <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
             </div>
@@ -262,9 +244,8 @@ const OracleDrawSection = ({
                 onClick={handlePrimaryAction}
                 className="w-full bg-gradient-to-r from-tech-blue via-indigo-500 to-tech-purple hover:brightness-110 active:scale-[0.99] text-white font-black text-sm sm:text-base py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-xl shadow-tech-purple/30"
               >
-                {isGuestMode && freeRemaining <= 0 ? <Sparkles size={17} /> : null}
                 <span>{primaryButtonLabel}</span>
-                {!(isGuestMode && freeRemaining <= 0) && <ChevronRight size={18} />}
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>
@@ -281,7 +262,7 @@ const OracleDrawSection = ({
             <Sparkles size={12} />
             {freeRemaining > 0
               ? '로그인 없이 1일 1회 무료 AI 타로'
-              : '오늘 무료 1회 완료 · 추가 해제 가능'}
+              : '로그인 없이 바로 보는 무료 타로 리딩'}
           </div>
         )}
 

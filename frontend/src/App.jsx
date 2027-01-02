@@ -17,7 +17,7 @@ import SeoFaqSection from './components/SeoFaqSection';
 import ThemeLandingPage from './pages/ThemeLandingPage';
 import CardIndexPage from './pages/CardIndexPage';
 import CardDetailPage from './pages/CardDetailPage';
-import { generateAIInterpretation } from './services/aiOracleService';
+import { generateAIInterpretation, buildLocalCardFallback } from './services/aiOracleService';
 import staticTarotCards from './data/tarotCards.json';
 import { THEME_CONFIGS } from './data/seoThemes';
 import backImage from './assets/card_back.jpg';
@@ -136,6 +136,7 @@ function App() {
     }
     setPathname(nextPath);
     setShowO2OSelector(false);
+    setIsGateOpen(false);
     const nextRoute = parseRoute(nextPath);
     if (nextRoute.page === 'theme' && nextRoute.theme) {
       setPresetCategory(nextRoute.theme.slug === 'yes-no' ? 'yes-no' : nextRoute.theme.slug);
@@ -252,6 +253,8 @@ function App() {
     setWaitNumber('');
     setQuestion('');
     setPresetCategory(null);
+    setIsGateOpen(false);
+    setPendingUpgradeQuestion('');
     clearTarotSession();
   };
 
@@ -294,12 +297,8 @@ function App() {
 
   const shuffleAndDraw = () => {
     if (cards.length === 0) return;
-    if (isGuestMode && freeRemaining <= 0) {
-      setGateMode('daily_limit');
-      setIsGateOpen(true);
-      logFunnelEvent('gate_opened', { trigger: 'draw_after_limit' });
-      return;
-    }
+    setIsGateOpen(false);
+    setPendingUpgradeQuestion('');
     setIsCasting(true);
     setFirstCardFlipped(false);
     setTimeout(() => {
@@ -317,6 +316,8 @@ function App() {
     setSelectedCard2(null);
     setDeepResult(null);
     setRequestStatus(null);
+    setIsGateOpen(false);
+    setPendingUpgradeQuestion('');
     navigate('/');
     logFunnelEvent('card_cta_clicked', { card: card.slug });
   };
@@ -340,6 +341,22 @@ function App() {
     setRequestStatus('processing');
     setIsResultCard1Flipped(false);
     setIsResultCard2Flipped(false);
+
+    // 당일 무료 AI 쿼터 소진 상태에서는 유료 API 호출(0원 방어) 및 조기 해제 모달 노출 없이 0원 기본 카드 합성 리딩 결과(3단계)를 정상 제공
+    if (overrideReadingType === 'free_daily' && freeRemaining <= 0) {
+      await new Promise((resolve) => setTimeout(resolve, 420));
+      const localResult = buildLocalCardFallback(qText, selectedCard, card2);
+      setDeepResult(localResult);
+      setRequestStatus('approved');
+      logFunnelEvent('free_ai_done', {
+        card1: selectedCard.name,
+        card2: card2.name,
+        cached: false,
+        model: localResult.engineVersion,
+        fallbackMode: 'daily_free_synthesis',
+      });
+      return;
+    }
 
     try {
       const previousContext =
@@ -374,12 +391,21 @@ function App() {
       }
       refreshQuota();
     } catch (err) {
-      if (err?.code === 'DAILY_LIMIT_REACHED' || err?.status === 429) {
+      if (
+        overrideReadingType === 'free_daily' &&
+        (err?.code === 'DAILY_LIMIT_REACHED' || err?.status === 429)
+      ) {
         setFreeRemaining(0);
-        setRequestStatus(null);
-        setGateMode('daily_limit');
-        setIsGateOpen(true);
-        logFunnelEvent('gate_opened', { trigger: 'server_429' });
+        const localResult = buildLocalCardFallback(qText, selectedCard, card2);
+        setDeepResult(localResult);
+        setRequestStatus('approved');
+        logFunnelEvent('free_ai_done', {
+          card1: selectedCard.name,
+          card2: card2.name,
+          cached: false,
+          model: localResult.engineVersion,
+          fallbackMode: 'server_429_synthesis',
+        });
         return;
       }
       console.error('Guest Reading Error:', err);
@@ -604,37 +630,15 @@ function App() {
     if (data) handleStatusUpdate(data);
   };
 
-  // 스폰서 / 공유 보상 토큰 발급 완료 후 실행
+  // 스폰서 / 공유 보상 토큰 발급 완료 후 실행 (무료 리딩 결과 + 후속 질문 완료 단계에서만 진입)
   const handleUnlockWithToken = async (grantToken) => {
-    const qToUse = pendingUpgradeQuestion || question || '오늘의 운세와 앞으로의 흐름을 더 깊이 알려주세요.';
-    if (!selectedCard) {
-      const c1 = cards[Math.floor(Math.random() * cards.length)];
-      let c2;
-      do {
-        c2 = cards[Math.floor(Math.random() * cards.length)];
-      } while (c2.name === c1.name);
-      setSelectedCard(c1);
-      setSelectedCard2(c2);
-      setFirstCardFlipped(true);
-      setTimeout(() => {
-        setReadingType('reward_deep');
-        setRequestStatus('processing');
-        generateAIInterpretation(qToUse, c1, c2, 'gemini', {
-          readingType: 'reward_deep',
-          guestDeviceId,
-          unlockToken: grantToken,
-        })
-          .then((res) => {
-            setDeepResult(res);
-            setRequestStatus('approved');
-            refreshQuota();
-          })
-          .catch(() => setRequestStatus('error'));
-      }, 50);
-      return;
-    }
-    await startGuestReading('reward_deep', grantToken, qToUse, selectedCard2);
+    if (!selectedCard) return;
+    const qToUse =
+      (pendingUpgradeQuestion || question || '').trim() ||
+      '오늘의 운세와 앞으로의 흐름을 더 깊이 알려주세요.';
+    setIsGateOpen(false);
     setPendingUpgradeQuestion('');
+    await startGuestReading('reward_deep', grantToken, qToUse, selectedCard2);
   };
 
   const renderDrawOrResult = () => {
@@ -712,10 +716,6 @@ function App() {
         freeRemaining={freeRemaining}
         presetCategory={presetCategory}
         setPresetCategory={setPresetCategory}
-        onOpenGate={(m) => {
-          setGateMode(m);
-          setIsGateOpen(true);
-        }}
       />
     );
   };
@@ -728,6 +728,17 @@ function App() {
         requestStatus === 'processing' ||
         requestStatus === 'processing_init' ||
         isCasting2)
+  );
+
+  // 해제 모달은 반드시 무료 리딩 결과 확인 이후(후속 질문 입력 완료 또는 VIP PDF 잠금 안내)에만 노출되도록 불변 가드 적용
+  const canOpenGateModal = Boolean(
+    isGateOpen &&
+      selectedCard &&
+      selectedCard2 &&
+      requestStatus === 'approved' &&
+      deepResult &&
+      (gateMode === 'vip_pdf' ||
+        (gateMode === 'deep_upgrade' && pendingUpgradeQuestion.trim().length > 0))
   );
 
   return (
@@ -850,17 +861,20 @@ function App() {
       </div>
 
       {/* 선택형 보상 광고 / 공유 해제 / VIP 예고 모달 */}
-      <UnlockGateModal
-        isOpen={isGateOpen}
-        mode={gateMode}
-        deviceId={guestDeviceId}
-        shareRemaining={shareRemaining}
-        rewardRemaining={rewardRemaining}
-        resetAtKst={resetAtKst}
-        onClose={() => setIsGateOpen(false)}
-        onUnlockWithToken={handleUnlockWithToken}
-        onLogEvent={logFunnelEvent}
-      />
+      {canOpenGateModal && (
+        <UnlockGateModal
+          key={gateMode}
+          isOpen={true}
+          mode={gateMode}
+          deviceId={guestDeviceId}
+          shareRemaining={shareRemaining}
+          rewardRemaining={rewardRemaining}
+          resetAtKst={resetAtKst}
+          onClose={() => setIsGateOpen(false)}
+          onUnlockWithToken={handleUnlockWithToken}
+          onLogEvent={logFunnelEvent}
+        />
+      )}
 
       {/* 바리스타 이중 보안 PIN 모달 */}
       <AdminPinModal

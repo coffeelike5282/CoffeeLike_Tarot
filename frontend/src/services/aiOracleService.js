@@ -38,11 +38,12 @@ export const buildLocalCardFallback = (question, card1, card2) => {
   const c2Deep = card2?.deep_interpretation || {};
   const c1Ft = Array.isArray(card1?.fortune_telling) ? card1.fortune_telling[0] : '';
   const c2Ft = Array.isArray(card2?.fortune_telling) ? card2.fortune_telling[0] : '';
+  const c2Light = Array.isArray(card2?.meanings?.light) ? card2.meanings.light.slice(0, 2).join(' · ') : '';
 
-  const summary = c1Deep.oracle_message || c1Ft || '현재의 흐름을 고르면 미래의 향기가 열립니다.';
+  const summary = c1Deep.oracle_message || c1Ft || '현재의 흐름을 고르면 미래의 방향이 열립니다.';
   const p1 = `질문하신 "${question}"에 대해 현재를 비추는 [${card1?.name || '첫 번째 카드'}]는 이렇게 말합니다. ${c1Deep.spiritual_insight || c1Ft || '지금은 마음을 정돈하며 방향을 살필 시기입니다.'}`;
-  const p2 = `이어서 펼쳐진 [${card2?.name || '두 번째 카드'}]는 다가올 흐름의 열쇠입니다. ${c2Deep.spiritual_insight || c2Ft || '작은 실천이 쌓여 의미 있는 변화를 이끌 것입니다.'}`;
-  const p3 = `오늘의 조언으로, ${c2Deep.special_caution || c1Deep.special_caution || '조급함을 내려놓고 한 걸음씩 차분히 나아가 보세요.'}`;
+  const p2 = `이어서 펼쳐진 [${card2?.name || '두 번째 카드'}]는 다가올 흐름의 열쇠입니다. ${c2Deep.spiritual_insight || c2Ft || '작은 실천이 쌓여 의미 있는 변화를 이끌 것입니다.'}${c2Light ? ` 특히 '${c2Light}'의 흐름에 집중해 보시면 좋은 실마리를 얻으실 수 있습니다.` : ''}`;
+  const p3 = `오늘의 실천 조언으로, ${c2Deep.special_caution || c1Deep.special_caution || '조급함을 내려놓고 한 걸음씩 차분히 나아가 보세요.'}`;
 
   return {
     mainFortune: summary,

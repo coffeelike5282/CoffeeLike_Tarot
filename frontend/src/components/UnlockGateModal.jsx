@@ -21,21 +21,11 @@ const UnlockGateModal = ({
   onUnlockWithToken,
   onLogEvent,
 }) => {
-  const [stage, setStage] = useState('choose'); // 'choose' | 'sponsor_playing' | 'issuing' | 'error'
+  const [stage, setStage] = useState(() => (mode === 'vip_pdf' ? 'vip_info' : 'choose')); // 'choose' | 'sponsor_playing' | 'issuing' | 'error' | 'vip_info'
   const [sponsor, setSponsor] = useState(() => pickRandomHouseSponsor());
   const [countdown, setCountdown] = useState(SPONSOR_WAIT_SECONDS);
   const [errorMsg, setErrorMsg] = useState('');
   const [shareCopied, setShareCopied] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) {
-      setStage(mode === 'vip_pdf' ? 'vip_info' : 'choose');
-      setSponsor(pickRandomHouseSponsor());
-      setCountdown(SPONSOR_WAIT_SECONDS);
-      setErrorMsg('');
-      setShareCopied(false);
-    }
-  }, [isOpen, mode]);
 
   useEffect(() => {
     if (stage !== 'sponsor_playing') return;
@@ -88,7 +78,7 @@ const UnlockGateModal = ({
   const handleShareUnlock = async () => {
     setErrorMsg('');
     const shareUrl = `${SITE_URL}/?ref=${encodeURIComponent(deviceId || '')}`;
-    const shareText = '로그인 없이 무료로 3초 AI 타로 보고 맞춤 커피 추천까지 받아보세요!';
+    const shareText = '로그인 없이 3초 만에 무료 AI 타로 리딩을 확인해 보세요!';
     onLogEvent?.('gate_share_clicked', { mode });
 
     try {
