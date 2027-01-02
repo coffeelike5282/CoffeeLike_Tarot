@@ -681,7 +681,9 @@ function App() {
           guestDeviceId={guestDeviceId}
           onLogEvent={logFunnelEvent}
           onRequestDeepUpgrade={(fq) => {
-            setPendingUpgradeQuestion(fq || '');
+            const trimmed = (fq || '').trim();
+            if (!trimmed) return;
+            setPendingUpgradeQuestion(trimmed);
             setGateMode('deep_upgrade');
             setIsGateOpen(true);
             logFunnelEvent('gate_opened', { trigger: 'result_deep_upgrade' });

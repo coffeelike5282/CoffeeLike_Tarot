@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Download,
   Loader2,
@@ -10,6 +10,7 @@ import {
   Lock,
   Sparkles,
   Check,
+  AlertCircle,
 } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
@@ -38,6 +39,32 @@ const TarotResultReport = ({
   const [shareCopied, setShareCopied] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [followUpQuestion, setFollowUpQuestion] = useState('');
+  const [showFollowUpPrompt, setShowFollowUpPrompt] = useState(false);
+  const followUpSectionRef = useRef(null);
+  const followUpTextareaRef = useRef(null);
+
+  const handleFollowUpChange = (val) => {
+    setFollowUpQuestion(val);
+    if (val.trim()) {
+      setShowFollowUpPrompt(false);
+    }
+  };
+
+  const handleDeepUpgradeClick = () => {
+    const trimmed = followUpQuestion.trim();
+    if (!trimmed) {
+      setShowFollowUpPrompt(true);
+      if (typeof window !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          followUpSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          followUpTextareaRef.current?.focus({ preventScroll: true });
+        });
+      }
+      return;
+    }
+    setShowFollowUpPrompt(false);
+    onRequestDeepUpgrade?.(trimmed);
+  };
 
   const summaryText =
     typeof deepResult === 'object' && deepResult
@@ -343,24 +370,42 @@ const TarotResultReport = ({
 
         {/* Aha! Moment 직후 심층 확장 영역 (게스트 무료 요약 유저 전용) */}
         {isGuestMode && readingType !== 'reward_deep' && !isReadOnly && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-tech-blue/15 via-tech-purple/15 to-transparent border border-tech-blue/30 text-left space-y-3">
+          <div
+            ref={followUpSectionRef}
+            className={`p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-tech-blue/15 via-tech-purple/15 to-transparent border text-left space-y-3 transition-colors duration-300 ${
+              showFollowUpPrompt ? 'border-amber-400/55 bg-amber-500/[0.06]' : 'border-tech-blue/30'
+            }`}
+          >
             <div className="flex items-center gap-2 text-xs font-black text-tech-blue uppercase tracking-wider">
               <Sparkles size={14} /> 더 깊은 5문단 심층 해설 열기
             </div>
             <p className="text-xs text-white/75 leading-relaxed break-keep">
               추가로 궁금한 점을 적고 짧은 스폰서 카드(10초)를 보거나 친구에게 공유하면, 방금 나온 2카드로 5문단 심층 해설을 무료로 열어드립니다.
             </p>
-            <input
-              type="text"
+            {showFollowUpPrompt && (
+              <div
+                role="alert"
+                aria-live="polite"
+                className="flex items-start gap-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3.5 py-2.5 text-left text-xs sm:text-[13px] font-bold text-amber-200 leading-relaxed break-keep shadow-lg shadow-amber-500/10 animate-in fade-in duration-300"
+              >
+                <AlertCircle size={16} className="text-amber-300 shrink-0 mt-0.5" />
+                <span>더 깊이 알아보고 싶은 후속 질문을 먼저 입력해 주세요.</span>
+              </div>
+            )}
+            <textarea
+              ref={followUpTextareaRef}
+              rows={4}
               value={followUpQuestion}
-              onChange={(e) => setFollowUpQuestion(e.target.value)}
-              placeholder="후속 질문 (예: 먼저 연락해도 될까요? / 언제쯤 풀릴까요?)"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-tech-blue text-xs sm:text-sm text-white outline-none placeholder:text-white/30"
+              onChange={(e) => handleFollowUpChange(e.target.value)}
+              placeholder={"후속 질문을 자유롭게 적어 주세요.\n예: 먼저 연락해도 될까요? / 언제쯤 흐름이 풀릴까요?"}
+              className={`w-full px-4 py-3 rounded-xl bg-black/45 border focus:border-tech-blue text-sm sm:text-[15px] leading-relaxed break-keep text-white outline-none transition-all min-h-[112px] sm:min-h-[124px] resize-y placeholder:text-white/30 ${
+                showFollowUpPrompt ? 'border-amber-300/50' : 'border-white/15'
+              }`}
             />
             <button
               type="button"
-              onClick={() => onRequestDeepUpgrade?.(followUpQuestion)}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-tech-blue to-tech-purple text-white font-black text-xs sm:text-sm hover:opacity-95 transition-all"
+              onClick={handleDeepUpgradeClick}
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-tech-blue to-tech-purple text-white font-black text-xs sm:text-sm hover:opacity-95 transition-all"
             >
               스폰서·공유로 5문단 심층 해설 무료 열기 →
             </button>
